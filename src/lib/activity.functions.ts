@@ -117,16 +117,12 @@ export const recordActivity = createServerFn({ method: "POST" })
       return snapshot(supabase,userId,saved);
     }
     if (data.kind === 'questao' && data.attempts?.[0]?.letra) {
+      const { requirePremium } = await import('./subscription.server');
+      await requirePremium(supabase,userId);
       const { questionsSupabase } = await import('./external-supabase');
       const a = data.attempts[0];
       const { data: question, error } = await questionsSupabase.from('enem_provas').select('resposta_correta,materia,area_conhecimento,dificuldade').eq('id',a.question_id).maybeSingle();
       if (error || !question) throw new Error('Não foi possível conferir o gabarito.');
-      // Mastery Level 1 (difficulty 20–40) is free; everything else needs Nexem Pro.
-      const difficulty = Number(question.dificuldade);
-      if (!(difficulty >= 20 && difficulty <= 40)) {
-        const { requirePremium } = await import('./subscription.server');
-        await requirePremium(supabase,userId);
-      }
       trustedCorrect = a.letra === question.resposta_correta?.trim().toUpperCase();
       a.foi_correto = trustedCorrect;
       a.materia_questao = question.materia ?? question.area_conhecimento;

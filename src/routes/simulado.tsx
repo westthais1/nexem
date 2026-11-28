@@ -1,17 +1,11 @@
 import { useCallback, useMemo, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import {
-  Atom, BarChart3, BookOpen, Calculator, CheckCircle2, ChevronLeft, Dices, FlaskConical, Globe2,
-  Landmark, Leaf, Lightbulb, Loader2, Lock, Ruler, Shapes, Sigma, Sparkles, Trophy, Users,
-  type LucideIcon,
-} from "lucide-react";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { CheckCircle2, ChevronLeft, Loader2, Lock, Sparkles, Trophy } from "lucide-react";
 
 import { TutorChat } from "@/components/TutorChat";
 import { useServerFn } from '@tanstack/react-start';
-import { getFreeLevelOneQuestionPool, getPremiumQuestionPool } from '@/lib/subscription.functions';
+import { getPremiumQuestionPool } from '@/lib/subscription.functions';
 import { useSubscription } from '@/hooks/use-subscription';
 import { Button } from '@/components/ui/button';
 import { awardXp, XP_REWARDS } from "@/lib/xp";
@@ -145,13 +139,7 @@ function MaestriaPage() {
   const scheduledSubject = Route.useSearch().subject ?? '';
   const { isPremium, isLoading, openUpgrade } = useSubscription();
   const getPool = useServerFn(getPremiumQuestionPool);
-  const getFreePool = useServerFn(getFreeLevelOneQuestionPool);
-  const poolQuery = useQuery({
-    queryKey: [TABLE, "maestria", isPremium],
-    queryFn: async () => (isPremium ? await getPool() : await getFreePool()) as QuestionRow[],
-    enabled: !isLoading,
-  });
-  const [proModalOpen, setProModalOpen] = useState(false);
+  const poolQuery = useQuery({ queryKey: [TABLE, "maestria", isPremium], queryFn: async () => await getPool() as QuestionRow[], enabled: isPremium });
   const progressQuery = useQuery({ queryKey: ["nexem_user_progress"], queryFn: fetchProgress });
   const masteryQuery = useQuery({
     queryKey: MASTERY_QUERY_KEY,
@@ -200,7 +188,7 @@ function MaestriaPage() {
     );
   }
 
-  if (view.kind === "bloco" && progress && (isPremium || view.level.id === 1)) {
+  if (view.kind === "bloco" && progress && isPremium) {
     return (
       <Shell>
         <BlockSession
@@ -246,7 +234,7 @@ function MaestriaPage() {
 
         <div className="mt-6 space-y-4">
           {LEVELS.map((level) => {
-            const liberado = isPremium || level.id === 1;
+            const liberado = isPremium;
             const disponiveis = pool.filter((q) => {
               const d = diffOf(q);
               return (
@@ -255,10 +243,11 @@ function MaestriaPage() {
                 d <= level.max
               );
             }).length;
+            const semQuestoes = isPremium && disponiveis === 0;
             return (
               <div
                 key={level.id}
-                onClick={() => { if (!liberado) setProModalOpen(true); }}
+                onClick={() => { if (!isPremium) openUpgrade(); }}
                 className={`rounded-2xl border p-6 transition-all duration-500 ${
                   liberado
                     ? "border-border bg-card hover:border-primary/50"
@@ -280,8 +269,12 @@ function MaestriaPage() {
                       {level.label}
                     </p>
                     <p className="mt-1 text-sm text-muted-foreground">{level.descricao}</p>
-                    {!liberado && <ProBadge className="mt-2" />}
-                    {liberado && disponiveis === 0 && (
+                    {!liberado && (
+                      <p className="mt-2 inline-flex rounded-full border border-destructive/40 bg-destructive/10 px-3 py-1 text-xs font-medium text-destructive">
+                        Exclusivo Nexem Pro
+                      </p>
+                    )}
+                    {liberado && semQuestoes && (
                       <p className="mt-2 text-xs text-muted-foreground">
                         Ainda não há questões desta matéria nesta faixa de dificuldade.
                       </p>
@@ -289,11 +282,11 @@ function MaestriaPage() {
                   </div>
                   <Button
                     type="button"
-                    disabled={liberado && disponiveis === 0}
-                    onClick={(event) => { event.stopPropagation(); if (!liberado) { setProModalOpen(true); return; } setView({ kind: "bloco", subject: view.subject, level }); }}
+                    disabled={semQuestoes}
+                    onClick={(event) => { event.stopPropagation(); if (!isPremium) { openUpgrade(); return; } setView({ kind: "bloco", subject: view.subject, level }); }}
                     className="rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground transition-all hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-40"
                   >
-                    {liberado ? (<>{level.id === 1 && !isPremium ? "Começar" : `Iniciar bloco de ${BLOCK_SIZE}`}</>) : (<><Lock className="mr-1.5 h-4 w-4" /> Ver Nexem Pro</>)}
+                    {isPremium ? `Iniciar bloco de ${BLOCK_SIZE}` : 'Desbloquear com Nexem Pro'}
                   </Button>
                 </div>
                 <div className="mt-4 h-1.5 w-full overflow-hidden rounded-full bg-background/60">
@@ -308,65 +301,53 @@ function MaestriaPage() {
             );
           })}
         </div>
-        <ProModal open={proModalOpen} onOpenChange={setProModalOpen} onUpgrade={() => { setProModalOpen(false); openUpgrade(); }} />
       </Shell>
     );
   }
 
   return (
     <Shell>
+      <p className="mb-6 max-w-3xl text-sm leading-relaxed text-muted-foreground">
+        Escolha uma matéria e avance pelos três níveis em sequência. Diferente do Desafio Diário
+        (que sorteia questões de tudo), aqui o treino é vertical: você aprofunda um tema até
+        dominá-lo. Na TRI do ENEM, blocos consistentes de acertos valem mais do que acertos
+        espalhados.
+      </p>
       <TotalAnsweredBar total={mastery?.totalRespondidas ?? 0} />
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {SUBJECTS.map((s) => {
           const theta = subjectProgress(mastery, s.slug).theta;
 
           const total = contagem.get(s.slug) ?? 0;
-          const nivelAtual = Math.max(1, LEVELS.filter((l) => unlocked(l, theta)).length);
-          const preenchidos = theta <= 0 ? 0 : LEVELS.filter((l) => theta > l.requisito).length;
-          const Icon = SUBJECT_ICON[s.slug] ?? BookOpen;
-          const trackLabel = TRACK_LABEL[s.track];
+          const liberados = LEVELS.filter((l) => unlocked(l, theta)).length;
           return (
             <button
               key={s.slug}
               type="button"
-              disabled={total === 0}
+              disabled={isPremium && total === 0}
               onClick={() => setView({ kind: "niveis", subject: s })}
               className="rounded-2xl border border-border bg-card p-5 text-left transition-all duration-300 hover:border-primary/50 hover:shadow-[0_0_28px_-10px_var(--neon)] disabled:cursor-not-allowed disabled:opacity-40"
             >
-              <div className="flex items-center gap-3">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary" aria-hidden="true">
-                  <Icon className="h-5 w-5" />
-                </span>
-                <div className="min-w-0">
-                  <p className="truncate text-base font-semibold text-foreground">{s.label}</p>
-                  {!s.label.includes(trackLabel) && (
-                    <p className="text-xs text-muted-foreground">{trackLabel}</p>
-                  )}
-                </div>
-              </div>
+              <p className="text-base font-semibold text-foreground">{s.label}</p>
+              <p className="mt-1 text-xs text-muted-foreground">
+                {TRACK_LABEL[s.track]}
+              </p>
               <div className="mt-4 flex items-center justify-between">
                 <span className="text-xs text-muted-foreground">Proficiência {theta}/100</span>
-                <span className="flex items-center gap-2">
-                  <span className="text-xs font-medium text-foreground">Nível {nivelAtual} de {LEVELS.length}</span>
-                  <span className="flex gap-1" aria-hidden="true">
-                    {LEVELS.map((l, i) => (
-                      <span
-                        key={l.id}
-                        className={`h-2 w-6 rounded-full transition-all duration-700 ${
-                          i < preenchidos ? "bg-primary" : "bg-muted"
-                        }`}
-                      />
-                    ))}
-                  </span>
+                <span className="flex gap-1">
+                  {LEVELS.map((l) => (
+                    <span
+                      key={l.id}
+                      className={`h-2 w-6 rounded-full transition-all duration-700 ${
+                        unlocked(l, theta) ? "bg-primary" : "bg-background/70"
+                      }`}
+                    />
+                  ))}
                 </span>
               </div>
-              {isPremium ? (
-                <p className="mt-2 text-xs text-muted-foreground">{LEVELS.length} níveis disponíveis</p>
-              ) : (
-                <p className="mt-2 flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
-                  Nível 1 grátis · <Lock className="h-3 w-3" aria-hidden="true" /> Níveis 2 e 3 <ProBadge />
-                </p>
-              )}
+              <p className="mt-2 text-xs text-muted-foreground">
+                {isPremium ? `${LEVELS.length} níveis disponíveis` : '3 níveis · Nexem Pro'}
+              </p>
             </button>
           );
         })}
@@ -380,23 +361,19 @@ function MaestriaPage() {
 function TotalAnsweredBar({ total }: { total: number }) {
 
   const goal = 250;
-  const pct = total <= 0 ? 0 : Math.min(100, Math.max(2, Math.round((total / goal) * 100)));
+  const pct = Math.min(100, Math.max(2, Math.round((total / goal) * 100)));
   const hue = (total * 3) % 360;
   return (
     <div className="mb-6 rounded-2xl border border-border bg-card p-5 card-glow">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <p className="text-sm font-semibold text-foreground">Total de questões respondidas</p>
-        {total > 0 ? (
-          <p className="flex items-baseline gap-1 text-xs text-muted-foreground">
-            <span className="text-2xl font-semibold text-foreground text-glow-neon">{total}</span>
-            de {goal} rumo ao domínio
-          </p>
-        ) : (
-          <p className="text-sm font-medium text-primary">Sua primeira questão está te esperando 👇</p>
-        )}
+        <p className="flex items-baseline gap-1 text-xs text-muted-foreground">
+          <span className="text-2xl font-semibold text-foreground text-glow-neon">{total}</span>
+          de {goal} rumo ao domínio
+        </p>
       </div>
       <div className="mt-3 h-4 w-full overflow-hidden rounded-full bg-background/60">
-        {pct > 0 && <div
+        <div
           className="relative h-4 overflow-hidden rounded-full transition-all duration-1000"
           style={{
             width: `${pct}%`,
@@ -406,8 +383,11 @@ function TotalAnsweredBar({ total }: { total: number }) {
           }}
         >
           <span className="mastery-progress-shine absolute inset-y-0 w-16" />
-        </div>}
+        </div>
       </div>
+      <p className="mt-2 text-xs text-muted-foreground">
+        A cada resposta a barra muda de cor — volume constante é o que move sua proficiência na TRI.
+      </p>
     </div>
   );
 }
@@ -865,72 +845,15 @@ function Shell({ children }: { children: React.ReactNode }) {
     <main className="flex-1 overflow-y-auto">
       <div className="mx-auto max-w-6xl px-6 py-8 md:px-10 md:py-12">
         <h1 className="text-2xl font-semibold text-foreground md:text-3xl">
-          Treine com o Tutor Nex
+          Treine com Tutor Nex
         </h1>
         <p className="mb-6 mt-2 max-w-3xl text-sm leading-relaxed text-muted-foreground">
-          Escolha uma matéria e suba de nível. Travou? O Nex te dá uma pista — a resposta é com você.{" "}
-          <Popover>
-            <PopoverTrigger className="font-medium text-primary underline-offset-4 hover:underline">
-              Como funciona?
-            </PopoverTrigger>
-            <PopoverContent className="max-w-xs text-sm leading-relaxed">
-              Aqui você aprofunda um tema até dominá-lo. Na TRI do ENEM, acertar com coerência as
-              questões fáceis e médias vale mais do que acertos soltos nas difíceis.
-            </PopoverContent>
-          </Popover>
+          Matéria por matéria, nível por nível. Travou? Chame o Nex: ele dá pistas e explica o
+          caminho — sem entregar a resposta.
         </p>
         {children}
       </div>
     </main>
-  );
-}
-
-const SUBJECT_ICON: Record<string, LucideIcon> = {
-  "mat-numerica": Calculator,
-  "mat-algebrica": Sigma,
-  "mat-geometrica": Shapes,
-  "mat-metrica": Ruler,
-  "mat-estatistica": BarChart3,
-  "mat-combinatoria": Sparkles,
-  "mat-probabilistica": Dices,
-  biologia: Leaf,
-  fisica: Atom,
-  quimica: FlaskConical,
-  historia: Landmark,
-  geografia: Globe2,
-  sociologia: Users,
-  filosofia: Lightbulb,
-  portugues: BookOpen,
-};
-
-function ProBadge({ className = "" }: { className?: string }) {
-  return (
-    <span className={`inline-flex items-center rounded-full bg-linear-to-r from-violet-500 to-fuchsia-500 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white ${className}`}>
-      Pro
-    </span>
-  );
-}
-
-function ProModal({ open, onOpenChange, onUpgrade }: { open: boolean; onOpenChange: (open: boolean) => void; onUpgrade: () => void }) {
-  return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-md">
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
-            <Trophy className="h-5 w-5 text-primary" /> Esse nível é do Nexem Pro <ProBadge />
-          </DialogTitle>
-          <DialogDescription className="leading-relaxed">
-            O Nível 1 de todas as matérias é grátis para sempre. Com o Nexem Pro você libera o
-            Aprofundamento e o Domínio Avançado, com questões de maior peso na TRI, e continua
-            subindo de nível com o Tutor Nex ao seu lado.
-          </DialogDescription>
-        </DialogHeader>
-        <DialogFooter className="gap-2 sm:gap-0">
-          <Button variant="outline" onClick={() => onOpenChange(false)}>Agora não</Button>
-          <Button onClick={onUpgrade}>Conhecer o Nexem Pro</Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
   );
 }
 
