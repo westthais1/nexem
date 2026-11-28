@@ -15,6 +15,25 @@ import { useXp } from '@/hooks/use-xp';
 import { XP_LABELS, type XpSource } from '@/lib/xp';
 import { subjectOf } from '@/lib/mastery';
 import { GameOverview } from '@/components/GameProgress';
+import { useEffect, useState } from 'react';
+import { supabase } from '@/integrations/supabase/client';
+
+function useFirstName() {
+  const [name, setName] = useState<string | null>(null);
+  useEffect(() => {
+    let alive = true;
+    void supabase.auth.getUser().then(async ({ data }) => {
+      const user = data.user;
+      if (!user || !alive) return;
+      const { data: prof } = await supabase.from('profiles').select('display_name').eq('id', user.id).maybeSingle();
+      const meta = user.user_metadata as Record<string, unknown> | null;
+      const full = (prof?.display_name || meta?.['full_name'] || meta?.['name'] || (user.email ?? '').split('@')[0]) as string;
+      if (alive) setName(full.trim().split(/\s+/)[0] || null);
+    });
+    return () => { alive = false; };
+  }, []);
+  return name;
+}
 
 
 export const Route = createFileRoute("/")({
@@ -54,6 +73,7 @@ function DashboardPage() {
 }
 
 function HeroBanner() {
+  const firstName = useFirstName();
   return (
     <section className="relative overflow-hidden rounded-2xl border border-border bg-card card-glow">
       <div className="bg-aurora absolute inset-0 opacity-70" />
@@ -69,6 +89,9 @@ function HeroBanner() {
             nexem
           </span>
         </h1>
+        <p className="mt-4 text-2xl font-semibold text-foreground md:text-3xl" style={{ fontFamily: "var(--font-display)" }}>
+          Bem-vindo{firstName ? `, ${firstName}` : ''}!
+        </p>
       </div>
     </section>
   );
