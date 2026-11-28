@@ -14,7 +14,6 @@ import { AREA_LABELS } from '@/lib/student-onboarding';
 import { useXp } from '@/hooks/use-xp';
 import { XP_LABELS, type XpSource } from '@/lib/xp';
 import { subjectOf } from '@/lib/mastery';
-import { GameOverview } from '@/components/GameProgress';
 import { useEffect, useState } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 
@@ -71,6 +70,25 @@ function DashboardPage() {
   );
 }
 
+function SimpleStats() {
+  const xp = useXp();
+  const items = [
+    { icon: Flame, label: `${xp.streak} ${xp.streak === 1 ? 'dia' : 'dias'}`, hint: 'Sequência' },
+    { icon: Sparkles, label: `${xp.totalXp} XP`, hint: 'XP' },
+    { icon: Target, label: `Nível ${xp.level}`, hint: 'Nível' },
+  ];
+  return (
+    <div className="mt-6 flex flex-wrap gap-2">
+      {items.map(({ icon: Icon, label, hint }) => (
+        <span key={hint} aria-label={`${hint}: ${label}`} className="inline-flex items-center gap-2 rounded-full border border-border bg-background/50 px-4 py-2 text-sm font-semibold text-foreground backdrop-blur">
+          <Icon className="h-4 w-4 text-primary" aria-hidden />
+          {label}
+        </span>
+      ))}
+    </div>
+  );
+}
+
 function HeroBanner() {
   const firstName = useFirstName();
   return (
@@ -91,9 +109,7 @@ function HeroBanner() {
         <p className="mt-4 text-2xl font-semibold text-foreground md:text-3xl" style={{ fontFamily: "var(--font-display)" }}>
           Bem-vindo{firstName ? `, ${firstName}` : ''}!
         </p>
-        <div className="mt-6 rounded-2xl border border-border bg-background/50 px-5 backdrop-blur [&>section]:my-0 [&>section]:border-0">
-          <GameOverview />
-        </div>
+        <SimpleStats />
       </div>
     </section>
   );
