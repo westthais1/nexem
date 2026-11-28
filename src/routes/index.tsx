@@ -62,7 +62,6 @@ function DashboardPage() {
       <div className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6 sm:py-8 md:px-10 md:py-12">
         <HeroBanner />
         <TodayCard />
-        <GameOverview />
         <DailyChallengeCard />
         <DailyFoxPath className="mt-8" />
         <TutorNexCard />
@@ -92,6 +91,9 @@ function HeroBanner() {
         <p className="mt-4 text-2xl font-semibold text-foreground md:text-3xl" style={{ fontFamily: "var(--font-display)" }}>
           Bem-vindo{firstName ? `, ${firstName}` : ''}!
         </p>
+        <div className="mt-6 rounded-2xl border border-border bg-background/50 px-5 backdrop-blur [&>section]:my-0 [&>section]:border-0">
+          <GameOverview />
+        </div>
       </div>
     </section>
   );
