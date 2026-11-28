@@ -203,13 +203,13 @@ function TodayCard() {
         <div>
           <p className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-primary"><CalendarDays className="h-4 w-4" /> Hoje · {weekday}</p>
           <h2 className="mt-2 text-xl font-semibold text-foreground md:text-2xl" style={{ fontFamily: 'var(--font-display)' }}>
-            {isLoading ? 'Carregando seu plano…' : isError ? 'Não conseguimos carregar seu plano' : !data?.schedule?.length ? 'Monte seu cronograma' : day?.sessions.length ? `Foco: ${day.sessions.map((s) => AREA_LABELS[s.area]).join(' · ')}` : 'Dia livre no seu cronograma'}
+            {isLoading ? 'Montando seu plano…' : isError ? 'Não conseguimos carregar seu plano' : !data?.schedule?.length ? 'Monte seu cronograma' : day?.sessions.length ? `Foco: ${day.sessions.map((s) => AREA_LABELS[s.area]).join(' · ')}` : 'Dia livre no seu cronograma'}
           </h2>
           {day?.sessions[0] && <p className="mt-1 text-sm text-muted-foreground">{day.sessions[0].topic} · {day.hours}h · {day.period}</p>}
           {data?.notaAlvo != null && <p className="mt-2 inline-flex items-center gap-1.5 text-sm text-muted-foreground"><Target className="h-4 w-4 text-accent" /> Meta: <strong className="text-foreground">{data.notaAlvo} pontos</strong></p>}
         </div>
         <div className="flex flex-wrap gap-2 text-xs">
-          <span className="inline-flex items-center gap-1 rounded-full border border-border bg-background/40 px-3 py-1"><Flame className="h-3.5 w-3.5 text-primary" /> {xp.streak} {xp.streak === 1 ? 'dia' : 'dias'}</span>
+          <span className="inline-flex items-center gap-1 rounded-full border border-border bg-background/40 px-3 py-1"><Flame className="h-3.5 w-3.5 text-highlight" /> {xp.streak} {xp.streak === 1 ? 'dia' : 'dias'}</span>
           <span className="inline-flex items-center gap-1 rounded-full border border-border bg-background/40 px-3 py-1"><Sparkles className="h-3.5 w-3.5 text-accent" /> {xp.totalXp} XP</span>
           <span className="rounded-full border border-border bg-background/40 px-3 py-1">Nível {xp.level}</span>
         </div>

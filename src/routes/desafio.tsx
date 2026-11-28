@@ -66,7 +66,7 @@ function DesafioPage() {
   }
   async function begin() {
     if (busy) return; setBusy(true);setError('');
-    try { const saved=await start();setRun(saved);setIndex(saved.answers.length);setSelected(null);await client.invalidateQueries({queryKey:GAME_QUERY_KEY}); } catch(e) { setError(e instanceof Error ? e.message : 'Não foi possível começar o desafio.'); } finally {setBusy(false);}
+    try { const saved=await start();setRun(saved);setIndex(saved.answers.length);setSelected(null);await client.invalidateQueries({queryKey:GAME_QUERY_KEY}); } catch(e) { setError(e instanceof Error ? e.message : 'Não rolou começar o desafio. Tenta de novo?'); } finally {setBusy(false);}
   }
   async function confirm() {
     if (busy || !selected || confirmed || !run) return;
@@ -74,15 +74,15 @@ function DesafioPage() {
     try {
       const saved=await answer({data:{index,letter:selected}});setRun(saved);setFeedbackXp(saved.answers[index]?.xp ?? 0);
       await refresh();
-    } catch(e) {setError(e instanceof Error ? e.message : 'Não foi possível confirmar a resposta.');} finally {setBusy(false);}
+    } catch(e) {setError(e instanceof Error ? e.message : 'Sua resposta não chegou. Tenta mandar de novo.');} finally {setBusy(false);}
   }
   function next() { if(index===9 && run?.stars===3) setCelebrate(true);setIndex(i => i+1);setSelected(null);setFeedbackXp(0);setTutorOpen(false);setHintToken(0); }
   function openTutor(q:DailyQuestion) {setReviewQ(q);setTutorOpen(true);setHintToken(t => t+1);}
   return <main className="w-full flex-1 overflow-y-auto"><div className="mx-auto max-w-4xl px-4 py-6 sm:px-6 md:py-10">
     <header className="flex flex-wrap items-center justify-between gap-3"><div><p className="text-xs font-semibold uppercase tracking-wide text-primary">Sua jornada de hoje</p><h1 className="mt-1 text-3xl font-semibold tracking-normal">Desafio Diário Nexem</h1><p className="mt-2 text-sm text-muted-foreground">10 questões · nível {theta}/100 · um passo por dia</p></div><span className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/5 px-3 py-2 text-sm font-semibold text-primary"><Flame aria-hidden="true" className="game-flame h-4 w-4"/>{xp.streak} {xp.streak===1 ? 'dia' : 'dias'}</span></header>
     <StreakWeek/>
-    {(game.isPending || progress.isPending) && <p role="status" className="mt-6 flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="h-4 w-4 motion-safe:animate-spin"/>Carregando sua jornada…</p>}
-    {(error || game.isError) && <div role="alert" className="mt-5 rounded-lg border border-destructive/40 bg-destructive/5 p-4 text-sm"><p>{error || 'Não conseguimos carregar o desafio.'}</p>{game.isError && <Button variant="outline" className="mt-2" onClick={() => void game.refetch()}><RotateCcw className="h-4 w-4"/>Tentar novamente</Button>}</div>}
+    {(game.isPending || progress.isPending) && <p role="status" className="mt-6 flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="h-4 w-4 motion-safe:animate-spin"/>Montando sua jornada…</p>}
+    {(error || game.isError) && <div role="alert" className="mt-5 rounded-lg border border-destructive/40 bg-destructive/5 p-4 text-sm"><p>{error || 'Não conseguimos carregar o desafio.'}</p>{game.isError && <Button variant="outline" className="mt-2" onClick={() => void game.refetch()}><RotateCcw className="h-4 w-4"/>Tenta de novo</Button>}</div>}
     {game.data && !run && <section className="py-8"><div className="flex items-center gap-3"><Swords aria-hidden="true" className="game-sway h-8 w-8 text-accent"/><div><h2 className="text-xl font-semibold">O chefe final está esperando</h2><p className="mt-1 text-sm text-muted-foreground">Aquecimento, seis questões no seu nível e duas de chefe final.</p></div></div><p className="mt-4 text-sm text-muted-foreground">Conclua as 10 para abrir seu baú. Errar faz parte: nenhum erro bloqueia sua jornada.</p><Button className="mt-5" size="lg" disabled={busy || !progress.data} onClick={() => void begin()}>{busy ? <Loader2 className="motion-safe:animate-spin"/> : <Flame/>}{busy ? 'Preparando…' : 'Começar desafio'}</Button><DailyMissions/></section>}
     {run && <DailyQuestTrail run={run} index={index}/>}
     {run && current && !done && <>

@@ -11,7 +11,7 @@ export function StatPills({ className }: { className?: string }) {
     <div className={`flex items-center justify-end gap-2 ${className ?? ""}`}>
       {/* Sequência */}
       <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1.5 shadow-sm" aria-label={`${xp.streak} dias de sequência`}>
-        <Flame aria-hidden="true" className={`game-flame h-4 w-4 ${xp.streak > 0 ? "text-primary" : "text-muted-foreground"}`} />
+        <Flame aria-hidden="true" className={`game-flame h-4 w-4 ${xp.streak > 0 ? "text-highlight" : "text-muted-foreground"}`} />
         <span key={xp.streak} className="game-number-pop text-sm font-bold tabular-nums text-foreground">{xp.streak}</span>
       </span>
 

@@ -1,3 +1,5 @@
+import { NexMascot, NexSays, type NexMood } from '@/components/NexMascot';
+import { useXp } from '@/hooks/use-xp';
 import { useCallback, useMemo, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
@@ -171,7 +173,7 @@ function MaestriaPage() {
     return (
       <Shell>
         <div className="flex items-center gap-3 rounded-2xl border border-border bg-card p-6 text-muted-foreground">
-          <Loader2 className="h-5 w-5 animate-spin" /> Carregando suas trilhas de maestria...
+          <Loader2 className="h-5 w-5 animate-spin" /> Separando suas trilhas…
         </div>
       </Shell>
     );
@@ -306,12 +308,10 @@ function MaestriaPage() {
   }
 
   return (
-    <Shell>
+    <Shell answered={mastery?.totalRespondidas ?? 0} showHintPreview>
       <p className="mb-6 max-w-3xl text-sm leading-relaxed text-muted-foreground">
-        Escolha uma matéria e avance pelos três níveis em sequência. Diferente do Desafio Diário
-        (que sorteia questões de tudo), aqui o treino é vertical: você aprofunda um tema até
-        dominá-lo. Na TRI do ENEM, blocos consistentes de acertos valem mais do que acertos
-        espalhados.
+        Escolhe uma matéria e sobe os três níveis em sequência. Aqui o treino é vertical: você
+        aprofunda um tema até dominar. Na TRI, acerto consistente vale mais que acerto solto.
       </p>
       <TotalAnsweredBar total={mastery?.totalRespondidas ?? 0} />
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -326,7 +326,7 @@ function MaestriaPage() {
               type="button"
               disabled={isPremium && total === 0}
               onClick={() => setView({ kind: "niveis", subject: s })}
-              className="rounded-2xl border border-border bg-card p-5 text-left transition-all duration-300 hover:border-primary/50 hover:shadow-[0_0_28px_-10px_var(--neon)] disabled:cursor-not-allowed disabled:opacity-40"
+              className="card-lift rounded-2xl border border-border bg-card p-5 text-left hover:border-primary/50 disabled:cursor-not-allowed disabled:opacity-40"
             >
               <p className="text-base font-semibold text-foreground">{s.label}</p>
               <p className="mt-1 text-xs text-muted-foreground">
@@ -374,7 +374,7 @@ function TotalAnsweredBar({ total }: { total: number }) {
       </div>
       <div className="mt-3 h-4 w-full overflow-hidden rounded-full bg-background/60">
         <div
-          className="relative h-4 overflow-hidden rounded-full transition-all duration-1000"
+          className="progress-fill relative h-4 overflow-hidden rounded-full transition-all duration-1000"
           style={{
             width: `${pct}%`,
             background: "linear-gradient(90deg, var(--primary), var(--accent))",
@@ -840,20 +840,62 @@ function Metric({ label, value, hint }: { label: string; value: string; hint?: s
   );
 }
 
-function Shell({ children }: { children: React.ReactNode }) {
+function nexLine(answered: number | undefined, streak: number): { mood: NexMood; text: string } {
+  if (answered === undefined) return { mood: "thinking", text: "Só um segundo, tô separando suas questões…" };
+  if (answered === 0) return { mood: "encouraging", text: "Bora começar? Prometo não entregar a resposta 😏" };
+  if (streak >= 3) return { mood: "celebrating", text: "Isso aí! Consistência é o que a TRI ama." };
+  return { mood: "neutral", text: "Tá pegando o ritmo. Mais umas e esse nível é seu." };
+}
+
+function Shell({ children, answered, showHintPreview = false }: { children: React.ReactNode; answered?: number; showHintPreview?: boolean }) {
+  const { streak, hydrated } = useXp();
+  const line = nexLine(answered, hydrated ? streak : 0);
   return (
     <main className="flex-1 overflow-y-auto">
       <div className="mx-auto max-w-6xl px-6 py-8 md:px-10 md:py-12">
-        <h1 className="text-2xl font-semibold text-foreground md:text-3xl">
-          Treine com Tutor Nex
-        </h1>
-        <p className="mb-6 mt-2 max-w-3xl text-sm leading-relaxed text-muted-foreground">
-          Matéria por matéria, nível por nível. Travou? Chame o Nex: ele dá pistas e explica o
-          caminho — sem entregar a resposta.
-        </p>
+        <header className="mb-6 grid gap-6 md:grid-cols-[minmax(0,1fr)_auto] md:items-end">
+          <div className="min-w-0">
+            <h1 className="text-3xl font-bold text-foreground md:text-4xl">
+              Treine com Tutor Nex
+            </h1>
+            <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">
+              Matéria por matéria, nível por nível. Travou? Chama o Nex: ele dá a pista, você
+              mata a questão.
+            </p>
+          </div>
+          <NexSays mood={line.mood}>{line.text}</NexSays>
+        </header>
+        {showHintPreview && <HintPreview />}
         {children}
       </div>
     </main>
+  );
+}
+
+function HintPreview() {
+  return (
+    <section aria-label="Exemplo de pista do Nex" className="card-lift mb-6 grid gap-4 rounded-2xl border border-border bg-card p-5 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+      <div className="min-w-0">
+        <span className="inline-flex items-center rounded-full bg-highlight/20 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-highlight-foreground">
+          Assim funciona uma pista
+        </span>
+        <p className="mt-3 text-sm text-foreground">
+          Um produto custava R$ 80 e teve 25% de desconto. Quanto passou a custar?
+        </p>
+        <div className="mt-3 flex flex-wrap gap-2 text-xs">
+          {["A) R$ 55", "B) R$ 60", "C) R$ 64", "D) R$ 70"].map((o) => (
+            <span key={o} className="rounded-lg border border-border px-2.5 py-1 text-muted-foreground">{o}</span>
+          ))}
+        </div>
+      </div>
+      <div className="flex items-start gap-3">
+        <NexMascot mood="thinking" size={48} />
+        <p className="relative rounded-2xl rounded-tl-sm bg-primary/10 px-4 py-3 text-sm text-foreground">
+          <span className="font-semibold text-primary">Pista do Nex:</span> 25% é um quarto. Quanto é
+          um quarto de 80? Agora tira isso do preço. A conta final é sua 😉
+        </p>
+      </div>
+    </section>
   );
 }
 

@@ -229,7 +229,7 @@ function DocsTab(props: {
         ))}
 
         {props.loading ? <Loader2 className="mx-auto animate-spin text-primary" /> : props.materials.length === 0 && props.uploads.length === 0 ? (
-          <div className="py-10 text-center text-muted-foreground">Nenhum arquivo enviado ainda.</div>
+          <div className="py-10 text-center text-muted-foreground">Nada aqui ainda. Manda um PDF ou foto e eu transformo em estudo.</div>
         ) : (
           <ul className="space-y-2">
             {props.materials.map((m) => (

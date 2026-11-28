@@ -55,7 +55,7 @@ export function StudentOnboarding({ profile, editing = false, onComplete }: { pr
     setSaveState('Salvando…');
     const request = pending.current.catch(() => undefined).then(() => save({ data: { answers: a, step: at, advance } }));
     pending.current = request;
-    request.then(result => { setSaveState('Tudo salvo'); if (advance) { answersRef.current = result.answers; setAnswers(result.answers); } }).catch(() => { setSaveState('Não foi possível salvar'); setError('Não conseguimos salvar sua resposta. Tente continuar novamente.'); });
+    request.then(result => { setSaveState('Tudo salvo'); if (advance) { answersRef.current = result.answers; setAnswers(result.answers); } }).catch(() => { setSaveState('Não deu pra salvar. Tenta de novo?'); setError('Não conseguimos salvar sua resposta. Tente continuar novamente.'); });
     return request;
   }
   function change<K extends keyof OnboardingAnswers>(key: K, value: OnboardingAnswers[K], immediate = true) {

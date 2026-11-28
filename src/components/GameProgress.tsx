@@ -62,13 +62,13 @@ export function GameOverview({ profile=false, compact=false }: {profile?:boolean
     const timer = setTimeout(() => setNewMedals([]),1500);
     return () => clearTimeout(timer);
   }, [newMedals]);
-  if (game.isError) return <p role="alert" className="mt-6 text-sm text-destructive">Não conseguimos carregar suas conquistas. <Button variant="link" onClick={() => void game.refetch()}>Tentar novamente</Button></p>;
-  if (!game.data) return <p role="status" className="mt-6 text-sm text-muted-foreground">Carregando conquistas…</p>;
+  if (game.isError) return <p role="alert" className="mt-6 text-sm text-destructive">Não conseguimos carregar suas conquistas. <Button variant="link" onClick={() => void game.refetch()}>Tenta de novo</Button></p>;
+  if (!game.data) return <p role="status" className="mt-6 text-sm text-muted-foreground">Buscando suas conquistas…</p>;
   const d = game.data;
   const ratio = Math.min(1,d.weeklyXp/d.weeklyGoal);
   async function changeGoal(goal:100|200|300) {
     setBusy(true); setError('');
-    try { await save({data:{goal}}); await client.invalidateQueries({queryKey:GAME_QUERY_KEY}); } catch { setError('Não foi possível salvar sua meta.'); } finally { setBusy(false); }
+    try { await save({data:{goal}}); await client.invalidateQueries({queryKey:GAME_QUERY_KEY}); } catch { setError('Sua meta não salvou. Tenta de novo?'); } finally { setBusy(false); }
   }
   return <section className="my-6 border-y border-border py-6" aria-label="Conquistas e meta semanal">
     <div className="flex flex-wrap items-center justify-between gap-5"><div><p className="text-xs font-semibold uppercase tracking-wide text-primary">{levelTitle(xp.level)} · Nível {xp.level}</p><p className="mt-1 text-lg font-semibold">{xp.totalXp} XP conquistados</p><AnimatedProgress className="mt-2 h-2 w-48 max-w-full" label="Progresso para o próximo nível" max={xp.xpParaProximo} value={xp.xpNoNivel}/><p className="mt-1 text-xs text-muted-foreground">{xp.xpParaProximo-xp.xpNoNivel} XP para o nível {xp.level+1}</p></div><div className="flex items-center gap-3"><svg role="img" aria-label={`Meta semanal: ${d.weeklyXp} de ${d.weeklyGoal} XP`} width="72" height="72" viewBox="0 0 72 72"><circle cx="36" cy="36" r="29" fill="none" strokeWidth="7" className="stroke-secondary"/><circle cx="36" cy="36" r="29" fill="none" strokeWidth="7" className="game-ring-fill stroke-primary" strokeDasharray={182.2} strokeDashoffset={182.2*(1-ratio)} transform="rotate(-90 36 36)"/><text x="36" y="41" textAnchor="middle" className="fill-foreground text-sm font-semibold">{Math.round(ratio*100)}%</text></svg><div><p className="text-sm font-semibold">Meta semanal</p><p className="text-xs text-muted-foreground">{d.weeklyXp}/{d.weeklyGoal} XP · desde segunda</p>{profile ? <div className="mt-2 flex gap-1" role="group" aria-label="Escolher meta semanal">{([100,200,300] as const).map(goal => <Button key={goal} size="sm" variant={d.weeklyGoal===goal ? 'default':'outline'} disabled={busy} aria-pressed={d.weeklyGoal===goal} onClick={() => void changeGoal(goal)}>{goal}</Button>)}</div> : <Button asChild variant="link" className="h-auto p-0 text-xs"><Link to="/perfil">Ajustar meta</Link></Button>}</div></div></div>

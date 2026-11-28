@@ -67,7 +67,9 @@
   --color-pro-panel: var(--pro-panel);
   --color-pro-border: var(--pro-border);
   --color-pro-highlight: var(--pro-highlight);
-  --font-display: "Space Grotesk", sans-serif;
+  --font-display: "Bricolage Grotesque", "Space Grotesk", sans-serif;
+  --color-highlight: var(--highlight);
+  --color-highlight-foreground: var(--highlight-foreground);
   --font-sans: "Inter", sans-serif;
 }
 
@@ -100,6 +102,9 @@
   --success: oklch(0.72 0.19 150);
   --success-foreground: oklch(0.13 0.02 264);
   --warning: oklch(0.85 0.16 95);
+  --highlight: oklch(0.82 0.17 78);
+  --highlight-foreground: oklch(0.24 0.05 60);
+  --shadow-lift: 0 14px 30px -14px color-mix(in oklab, var(--primary) 35%, transparent);
   --warning-foreground: oklch(0.15 0.03 264);
   --answer-error: oklch(0.55 0.16 45);
   --border: oklch(0.88 0.018 225);
@@ -467,4 +472,39 @@
 @media (prefers-reduced-motion: reduce) {
   .landing-press, .landing-press:hover, .landing-press:active { transform: none; transition: none; }
   .landing-shine::after { display: none; }
+}
+
+/* ---------- Personalidade: fundo, cards, ícones, barras e Nex ---------- */
+body {
+  background-image:
+    radial-gradient(40rem 22rem at 12% -6rem, color-mix(in oklab, var(--primary) 12%, transparent), transparent 70%),
+    radial-gradient(32rem 18rem at 92% -4rem, color-mix(in oklab, var(--highlight) 14%, transparent), transparent 70%);
+  background-repeat: no-repeat;
+}
+body::before {
+  content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 0; opacity: .035;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+.card-lift { transition: transform 220ms cubic-bezier(.2,.8,.2,1), box-shadow 220ms ease, border-color 220ms ease; }
+.icon-bounce { transition: transform 260ms cubic-bezier(.34,1.56,.64,1); }
+@media (hover: hover) and (pointer: fine) {
+  .card-lift:hover { transform: translateY(-3px); box-shadow: var(--shadow-lift); }
+  .card-lift:hover .icon-bounce, .group:hover .icon-bounce { transform: rotate(-8deg) scale(1.1); }
+}
+@keyframes progress-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.progress-fill { transform-origin: left; animation: progress-fill 900ms cubic-bezier(.2,.8,.2,1) both; }
+@keyframes nex-blink { 0%,92%,100% { transform: scaleY(1); } 95% { transform: scaleY(.1); } }
+@keyframes nex-float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+@keyframes nex-hop { 0%,100% { transform: translateY(0) rotate(0); } 30% { transform: translateY(-8px) rotate(-5deg); } 60% { transform: translateY(0) rotate(4deg); } }
+@keyframes nex-tilt { 0%,100% { transform: rotate(0); } 50% { transform: rotate(-6deg); } }
+@keyframes bubble-in { from { opacity: 0; transform: translateY(4px) scale(.96); } to { opacity: 1; transform: none; } }
+.nex-eye { transform-box: fill-box; transform-origin: center; animation: nex-blink 4.5s infinite; }
+.nex-neutral { animation: nex-float 3.2s ease-in-out infinite; }
+.nex-thinking { animation: nex-tilt 2.4s ease-in-out infinite; transform-origin: 50% 90%; }
+.nex-celebrating { animation: nex-hop 1.2s ease-in-out infinite; transform-origin: 50% 90%; }
+.nex-encouraging { animation: nex-float 2s ease-in-out infinite; }
+.nex-bubble { animation: bubble-in 320ms ease-out both; }
+@media (prefers-reduced-motion: reduce) {
+  .card-lift, .card-lift:hover, .icon-bounce { transform: none !important; transition: none !important; }
+  .progress-fill, .nex-eye, .nex-neutral, .nex-thinking, .nex-celebrating, .nex-encouraging, .nex-bubble { animation: none !important; }
 }

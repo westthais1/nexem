@@ -51,7 +51,7 @@ export function TutorChat({
       if (review) window.dispatchEvent(new Event('nexem-game-change'));
       setMessages([...next, { role: "assistant", content: res.content }]);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Erro ao falar com o tutor.");
+      setError(e instanceof Error ? e.message : "O Nex não respondeu agora. Tenta de novo?");
     } finally {
       setLoading(false);
     }

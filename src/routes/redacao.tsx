@@ -107,7 +107,7 @@ async function fetchEssayHistory(): Promise<SavedEssay[]> {
     .eq("user_id", auth.user.id)
     .order("created_at", { ascending: false })
     .limit(20);
-  if (error) throw new Error("Não foi possível carregar seu histórico de redações.");
+  if (error) throw new Error("Não consegui puxar suas redações agora. Tenta de novo daqui a pouco.");
   return data as SavedEssay[];
 }
 
@@ -134,9 +134,9 @@ function EssayHistory({ onOpen }: { onOpen: (e: SavedEssay) => void }) {
   return (
     <section id="historico" className="mt-10 scroll-mt-20 rounded-2xl border border-border bg-card p-6 card-glow">
       <h2 className="text-lg font-semibold text-foreground">Suas redações anteriores</h2>
-      {isLoading && <p className="mt-3 text-sm text-muted-foreground">Carregando…</p>}
-      {isError && <p className="mt-3 text-sm text-destructive">Não foi possível carregar seu histórico.</p>}
-      {data && data.length === 0 && <p className="mt-3 text-sm text-muted-foreground">Nenhuma redação corrigida ainda. Sua primeira correção aparecerá aqui.</p>}
+      {isLoading && <p className="mt-3 text-sm text-muted-foreground">Só um segundo…</p>}
+      {isError && <p className="mt-3 text-sm text-destructive">Não consegui puxar seu histórico agora.</p>}
+      {data && data.length === 0 && <p className="mt-3 text-sm text-muted-foreground">Nenhuma redação por aqui ainda. Manda a primeira e bora ver sua nota.</p>}
       {data && data.length > 0 && (
         <ul className="mt-4 divide-y divide-border">
           {data.map((e) => (
@@ -220,7 +220,7 @@ function RedacaoPage() {
     } catch (err) {
       console.error("[Redação] Falha no upload da imagem:", err);
       setUploadError(
-        err instanceof Error ? err.message : "Não foi possível enviar a imagem. Tente novamente.",
+        err instanceof Error ? err.message : "A imagem não subiu. Tenta de novo?",
       );
     } finally {
       setUploading(false);
@@ -254,7 +254,7 @@ function RedacaoPage() {
     } catch (err) {
       console.error("[Redação] Erro na correção:", err);
       setError(
-        err instanceof Error ? err.message : "Não foi possível corrigir sua redação agora.",
+        err instanceof Error ? err.message : "Não deu pra corrigir agora. Tenta de novo em instantes.",
       );
       setStatus("idle");
     }
