@@ -127,6 +127,13 @@
       "when": 1794351630999,
       "tag": "0017_private_gabarito_atomic_training",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1795877328456,
+      "tag": "0018_restrict_enem_tutor_read",
+      "breakpoints": true
     }
   ]
 }
