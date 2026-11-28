@@ -20,3 +20,16 @@ export const getPremiumQuestionPool = createServerFn({ method: 'POST' })
     if (error) throw new Error('Não conseguimos carregar o banco de questões.');
     return data ?? [];
   });
+/** Free tier: only Level 1 (Fundações, difficulty 20–40) questions of the mastery bank. */
+export const getFreeLevelOneQuestionPool = createServerFn({ method: 'POST' })
+  .middleware([requireSupabaseAuth])
+  .handler(async () => {
+    const { questionsSupabase } = await import('./external-supabase');
+    const { data, error } = await questionsSupabase.from('enem_provas')
+      .select('id,enunciado,opcao_a,opcao_b,opcao_c,opcao_d,opcao_e,resposta_correta,explicacao,dificuldade,materia,area_conhecimento,imagem_url')
+      .eq('nome_prova', 'Banco Geral Nexem')
+      .gte('dificuldade', 20)
+      .lte('dificuldade', 40);
+    if (error) throw new Error('Não conseguimos carregar o banco de questões.');
+    return data ?? [];
+  });
