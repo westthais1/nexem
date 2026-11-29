@@ -355,12 +355,14 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       <SubscriptionProvider userId={isLanding ? null : subscriptionUserId}>
-      <div className="flex min-h-screen flex-col bg-background md:flex-row">
+      <div className={`flex flex-col bg-background md:flex-row ${isLanding ? 'min-h-screen' : 'h-dvh overflow-hidden'}`}>
         {!isLanding && <Sidebar />}
-        <div className="flex w-full min-w-0 flex-1 flex-col md:w-auto">
-          {!isLanding && <StatPills className="px-4 pt-4 sm:px-6 md:px-10" />}
-          {pathname.startsWith('/prova') ? <PremiumGate><Outlet /></PremiumGate> : <Outlet />}
-          {!isLanding && <Footer />}
+        <div className="flex w-full min-h-0 min-w-0 flex-1 flex-col md:w-auto">
+          {!isLanding && <StatPills className="relative z-30 border-b border-border bg-background px-4 py-3 sm:px-6 md:px-10" />}
+          <div className={isLanding ? undefined : 'min-h-0 flex-1 overflow-y-auto'}>
+            {pathname.startsWith('/prova') ? <PremiumGate><Outlet /></PremiumGate> : <Outlet />}
+            {!isLanding && <Footer />}
+          </div>
         </div>
       </div>
       <XpCelebration />
@@ -379,7 +381,7 @@ function Footer() {
           className="h-7 w-auto opacity-80"
         />
         <p className="text-center text-xs text-muted-foreground">
-          Nexem — Estudo adaptativo para o ENEM. Pratique no seu nível e evolua todos os dias.
+          Nexem — Estudo adaptativo para o ENEM. Pratique no seu ritmo e evolua todos os dias.
         </p>
       </div>
     </footer>

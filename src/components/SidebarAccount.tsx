@@ -29,7 +29,7 @@ export function SidebarAccount({ user, streak, isPremium, onUpgrade, onProfile, 
           Nexem Pro
         </p>
         <p className="mt-1 whitespace-nowrap text-[11px] leading-4 text-sidebar-foreground/80">
-          Desbloqueie todos os níveis + Nex ilimitado
+          Todas as etapas + Nex ilimitado
         </p>
         <Button variant="default" size="sm" className="mt-2 w-full" onClick={onUpgrade}>
           {isPremium ? "Meu Nexem Pro" : "Conhecer Nexem Pro"}

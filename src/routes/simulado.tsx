@@ -40,17 +40,17 @@ export const Route = createFileRoute("/simulado")({
   validateSearch: (search: Record<string, unknown>): { subject?: string | undefined } => ({ subject: typeof search['subject'] === 'string' ? search['subject'] : undefined }),
   head: () => ({
     meta: [
-      { title: "Níveis de Maestria — Treine com Nex | Nexem" },
+      { title: "Etapas de Maestria — Treine com Nex | Nexem" },
       {
         name: "description",
         content:
-          "Treino estruturado por matéria em três níveis: Fundações, Aprofundamento e Domínio Avançado. Blocos de 5 questões que calibram sua proficiência.",
+          "Treino estruturado por matéria em três etapas: Fundações, Aprofundamento e Domínio Avançado. Blocos de 5 questões que calibram sua proficiência.",
       },
-      { property: "og:title", content: "Níveis de Maestria — Treine com Nex | Nexem" },
+      { property: "og:title", content: "Etapas de Maestria — Treine com Nex | Nexem" },
       {
         property: "og:description",
         content:
-          "Escolha a matéria, destrave os níveis e suba sua proficiência bloco a bloco, no estilo TRI do ENEM.",
+          "Escolha a matéria, destrave as etapas e suba sua proficiência bloco a bloco, no estilo TRI do ENEM.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -65,6 +65,7 @@ const TABLE = "enem_provas";
 const COLUMNS =
   "id,enunciado,opcao_a,opcao_b,opcao_c,opcao_d,opcao_e,resposta_correta,explicacao,dificuldade,materia,area_conhecimento,imagem_url";
 const LETTERS = ["A", "B", "C", "D", "E"] as const;
+const stageLabel = (label: string) => label.replace(/^Nível (\d+): /, "Etapa $1 de 3 · ");
 
 type QuestionRow = {
   id: number | string;
@@ -268,7 +269,7 @@ function MaestriaPage() {
                       ) : (
                         <Lock className="h-4 w-4" />
                       )}
-                      {level.label}
+                      {stageLabel(level.label)}
                     </p>
                     <p className="mt-1 text-sm text-muted-foreground">{level.descricao}</p>
                     {!liberado && (
@@ -310,7 +311,7 @@ function MaestriaPage() {
   return (
     <Shell answered={mastery?.totalRespondidas ?? 0} showHintPreview>
       <p className="mb-6 max-w-3xl text-sm leading-relaxed text-muted-foreground">
-        Escolhe uma matéria e sobe os três níveis em sequência. Aqui o treino é vertical: você
+        Escolhe uma matéria e avança pelas três etapas em sequência. Aqui o treino é vertical: você
         aprofunda um tema até dominar. Na TRI, acerto consistente vale mais que acerto solto.
       </p>
       <TotalAnsweredBar total={mastery?.totalRespondidas ?? 0} />
@@ -353,7 +354,7 @@ function MaestriaPage() {
                 </span>
               </div>
               <p className="mt-2 text-xs text-muted-foreground">
-                {isPremium ? `${LEVELS.length} níveis disponíveis` : '3 níveis · Nexem Pro'}
+                {isPremium ? `${LEVELS.length} etapas disponíveis` : '3 etapas · Nexem Pro'}
               </p>
             </button>
           );
@@ -527,7 +528,7 @@ function BlockSession({
           onClick={onExit}
           className="mt-4 block rounded-lg border border-border px-4 py-2 text-sm font-semibold text-foreground"
         >
-          Voltar aos níveis
+          Voltar às etapas
         </button>
       </div>
     );
@@ -550,9 +551,9 @@ function BlockSession({
           <div className="animate-in fade-in slide-in-from-top-2 flex items-center gap-4 rounded-2xl border border-primary/50 bg-primary/10 p-6 duration-700">
             <Trophy className="h-8 w-8 text-primary" />
             <div>
-              <p className="text-lg font-semibold text-foreground text-glow-neon">Nível Liberado!</p>
+              <p className="text-lg font-semibold text-foreground text-glow-neon">Etapa liberada!</p>
               <p className="text-sm text-muted-foreground">
-                {liberou.label} destravado em {subject.label}.
+                {stageLabel(liberou.label)} destravada em {subject.label}.
               </p>
             </div>
           </div>
@@ -561,7 +562,7 @@ function BlockSession({
         <div className="rounded-2xl border border-border bg-card p-6 card-glow">
           <h2 className="text-lg font-semibold text-foreground">Diagnóstico do bloco</h2>
           <p className="mt-1 text-sm text-muted-foreground">
-            {subject.label} · {level.label}
+            {subject.label} · {stageLabel(level.label)}
           </p>
 
           <div className="mt-5 grid gap-5 sm:grid-cols-3">
@@ -599,7 +600,7 @@ function BlockSession({
             {saving
               ? "Sincronizando sua proficiência..."
               : saved
-                ? "Progresso salvo. O próximo bloco já parte do seu novo nível."
+                ? "Progresso salvo. O próximo bloco já parte da sua nova proficiência."
                 : "Não consegui salvar seu progresso agora — ele será recalculado no próximo bloco."}
           </p>
 
@@ -609,7 +610,7 @@ function BlockSession({
               onClick={onExit}
               className="rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground transition-all hover:bg-primary/90"
             >
-              Voltar aos níveis
+              Voltar às etapas
             </button>
           </div>
           <div className="mt-6 rounded-xl border border-accent/40 bg-accent/5 p-4">
@@ -617,10 +618,10 @@ function BlockSession({
             <div className="mt-3 flex flex-wrap gap-3">
               {(() => {
                 const next = LEVELS.find((l) => l.id === level.id + 1);
-                if (!next) return <span className="text-sm text-muted-foreground">Você está no nível mais alto de {subject.label}.</span>;
+                if (!next) return <span className="text-sm text-muted-foreground">Você está na etapa mais avançada de {subject.label}.</span>;
                 return novoTheta >= next.requisito
-                  ? <button type="button" onClick={() => onStartLevel(next)} className="rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-accent-foreground hover:bg-accent/90">Ir para {next.label}</button>
-                  : <button type="button" onClick={() => onStartLevel(level)} className="rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-accent-foreground hover:bg-accent/90">Novo bloco deste nível (faltam {next.requisito - novoTheta} pts para {next.label.split(':')[0]})</button>;
+                  ? <button type="button" onClick={() => onStartLevel(next)} className="rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-accent-foreground hover:bg-accent/90">Ir para {stageLabel(next.label)}</button>
+                  : <button type="button" onClick={() => onStartLevel(level)} className="rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-accent-foreground hover:bg-accent/90">Novo bloco desta etapa (faltam {next.requisito - novoTheta} pts para {stageLabel(next.label).split(' · ')[0]})</button>;
               })()}
               <Link to="/raio-x" className="rounded-lg border border-border bg-background/40 px-4 py-2 text-sm font-semibold text-foreground hover:border-primary/40">Ver este assunto no Raio-X</Link>
               <Link to="/estatisticas" className="rounded-lg border border-border bg-background/40 px-4 py-2 text-sm font-semibold text-foreground hover:border-primary/40">Ver minha evolução</Link>
@@ -640,7 +641,7 @@ function BlockSession({
             >
               <span className="text-foreground">Questão {i + 1}</span>
               <span className="text-xs text-muted-foreground">
-                nível {a.dificuldade} · sua resposta {a.letra}
+                dificuldade {a.dificuldade} · sua resposta {a.letra}
               </span>
             </div>
           ))}
@@ -672,7 +673,7 @@ function BlockSession({
                 : "border-border bg-background/40 text-muted-foreground"
             }`}
           >
-            {level.label} · dificuldade {diffOf(current)}
+            {stageLabel(level.label)} · dificuldade {diffOf(current)}
           </span>
         </div>
 
@@ -851,7 +852,7 @@ function nexLine(answered: number | undefined, streak: number): { mood: NexMood;
   if (answered === undefined) return { mood: "thinking", text: "Só um segundo, tô separando suas questões…" };
   if (answered === 0) return { mood: "encouraging", text: "Bora começar? Prometo não entregar a resposta 😏" };
   if (streak >= 3) return { mood: "celebrating", text: "Isso aí! Consistência é o que a TRI ama." };
-  return { mood: "neutral", text: "Tá pegando o ritmo. Mais umas e esse nível é seu." };
+  return { mood: "neutral", text: "Tá pegando o ritmo. Mais umas e essa etapa é sua." };
 }
 
 function Shell({ children, answered, showHintPreview = false }: { children: React.ReactNode; answered?: number; showHintPreview?: boolean }) {
@@ -866,7 +867,7 @@ function Shell({ children, answered, showHintPreview = false }: { children: Reac
               Treine com Tutor Nex
             </h1>
             <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">
-              Matéria por matéria, nível por nível. Travou? Chama o Nex: ele dá a pista, você
+              Matéria por matéria, etapa por etapa. Travou? Chama o Nex: ele dá a pista, você
               mata a questão.
             </p>
           </div>

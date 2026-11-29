@@ -13,11 +13,11 @@ export function PremiumUpgradeModal({ open, onOpenChange }: { open: boolean; onO
       <DialogHeader className="items-center text-center sm:text-center">
         <Crown className="h-9 w-9 text-pro-highlight" />
         <p className="text-sm font-semibold text-pro-highlight">NEXEM PRO</p>
-        <DialogTitle className="text-3xl leading-tight">Seu próximo nível começa aqui.</DialogTitle>
+        <DialogTitle className="text-3xl leading-tight">Seu próximo passo começa aqui.</DialogTitle>
         <DialogDescription className="text-pro-muted">Mais profundidade no treino. Mais apoio em cada questão.</DialogDescription>
       </DialogHeader>
       <ul className="grid gap-3 py-3 text-sm sm:grid-cols-2">
-        {['Todos os Níveis de Maestria', 'Prova Completa: os dois dias', 'Tutor Nex ilimitado', 'Desafio Diário sempre gratuito'].map(item => <li key={item} className="flex items-center gap-2"><Check className="h-4 w-4 text-pro-highlight" />{item}</li>)}
+        {['Todas as Etapas de Maestria', 'Prova Completa: os dois dias', 'Tutor Nex ilimitado', 'Desafio Diário sempre gratuito'].map(item => <li key={item} className="flex items-center gap-2"><Check className="h-4 w-4 text-pro-highlight" />{item}</li>)}
       </ul>
       <div role="radiogroup" aria-label="Plano de assinatura" className="grid gap-4 sm:grid-cols-2">
         {(['monthly', 'annual'] as const).map(key => <Button key={key} variant="ghost" role="radio" aria-checked={plan === key} onClick={() => { setPlan(key); setNotice(false); }} className={`relative h-auto min-h-48 flex-col items-start gap-3 whitespace-normal border p-5 text-left text-pro-text hover:bg-pro-panel hover:text-pro-text ${plan === key ? 'border-pro-highlight bg-pro-panel' : 'border-pro-border bg-transparent'}`}>

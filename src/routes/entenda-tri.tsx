@@ -27,7 +27,7 @@ const PILLARS = [
   {
     n: "01",
     title: "Cada questão tem características próprias",
-    text: "O modelo considera dificuldade, capacidade de diferenciar níveis de conhecimento e probabilidade de acerto casual. Não existe uma pontuação fixa por questão.",
+    text: "O modelo considera dificuldade, capacidade de diferenciar graus de conhecimento e probabilidade de acerto casual. Não existe uma pontuação fixa por questão.",
   },
   {
     n: "02",

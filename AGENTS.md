@@ -35,3 +35,4 @@
 - Landing-only pointer and scroll effects (progress bar, hero spotlight and chips, velocity marquee, tilt cards, step line, orbit rings) live in src/components/landing/LandingMotion.tsx and use `useRevealMotion`; they are decorative, pointer-only where hover is involved, and render static without motion.
 - The Tutor mascot uses NexMascot with its existing mood API and the supplied fox asset; reuse it to keep presentation consistent without changing practice flows.
 - Keep SidebarAccount presentational; the root supplies account identity, shared streak and existing plan/profile/logout actions so sidebar polish cannot change account rules.
+- Keep app progress outside workspace scrolling; public pages retain document scrolling so progress stays visible without changing landing motion.

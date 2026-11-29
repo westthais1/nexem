@@ -64,12 +64,12 @@ export function DailyFoxPath({ className }: { className?: string }) {
           </p>
         </div>
         <span className="rounded-full bg-primary/10 px-3 py-1 text-sm font-semibold text-primary">
-          Nível {PATH_LEVELS[nivel]} · {noNivel}/{BOXES_PER_LEVEL}
+          Etapa {PATH_LEVELS[nivel]} · {noNivel}/{BOXES_PER_LEVEL}
         </span>
       </div>
       {nivelCompleto && (
         <p className="mt-4 rounded-xl bg-primary/10 p-3 text-center text-sm font-semibold text-primary">
-          Nível liberado! 🎉
+          Etapa liberada! 🎉
         </p>
       )}
 
@@ -82,7 +82,7 @@ export function DailyFoxPath({ className }: { className?: string }) {
           const ultimo = bi === BOXES_PER_LEVEL - 1;
           return {
             key: idx,
-            title: ultimo ? "Fim do nível" : `Caixa ${bi + 1}`,
+            title: ultimo ? "Fim da etapa" : `Caixa ${bi + 1}`,
             subtitle: feito ? "Concluída" : atual ? "Fazer o Desafio Diário" : "Bloqueada",
             state: feito ? "done" : atual ? "active" : "locked",
             icon: ultimo ? <Trophy className={faltam<=2 ? "trophy-near" : ""} /> : <img src={foxAsset.url} alt="" className={cn("h-12 w-12 object-contain", pulouHoje ? "fox-jump" : "fox-idle")} />,
@@ -104,7 +104,7 @@ export function DailyFoxPath({ className }: { className?: string }) {
           </>
         ) : null}
       </p>
-      <LevelUpCelebration open={festa} level={PATH_LEVELS[nivel] ?? "Novo nível"} onClose={() => setFesta(false)} confetti={false} />
+      <LevelUpCelebration open={festa} level={PATH_LEVELS[nivel] ?? "Nova etapa"} onClose={() => setFesta(false)} confetti={false} />
     </section>
   );
 }

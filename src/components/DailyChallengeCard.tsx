@@ -36,7 +36,7 @@ export function DailyChallengeCard() {
               </span>
             </div>
             <p className="mt-2 max-w-xl text-sm text-muted-foreground">
-              10 questões por dia, cerca de 15 minutos: 2 de aquecimento, 6 no seu nível{theta !== null ? ` (${theta}/100)` : ''}
+              10 questões por dia, cerca de 15 minutos: 2 de aquecimento, 6 no seu ritmo{theta !== null ? ` (proficiência estimada: ${theta}/100)` : ''}
               e 2 de chefe final. Concluir as 10 abre seu baú diário.
             </p>
 

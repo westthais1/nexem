@@ -16,6 +16,7 @@ import { XP_LABELS, type XpSource } from '@/lib/xp';
 import { subjectOf } from '@/lib/mastery';
 import { useEffect, useState } from 'react';
 import { supabase } from '@/integrations/supabase/client';
+import { levelTitle } from '@/lib/gamification';
 
 function useFirstName() {
   const [name, setName] = useState<string | null>(null);
@@ -75,7 +76,7 @@ function SimpleStats() {
   const items = [
     { icon: Flame, label: `${xp.streak} ${xp.streak === 1 ? 'dia' : 'dias'}`, hint: 'Sequência' },
     { icon: Sparkles, label: `${xp.totalXp} XP`, hint: 'XP' },
-    { icon: Target, label: `Nível ${xp.level}`, hint: 'Nível' },
+    { icon: Target, label: `Nível ${xp.level} · ${levelTitle(xp.level)}`, hint: 'Nível' },
   ];
   return (
     <div className="mt-6 flex flex-wrap gap-2">
@@ -144,8 +145,8 @@ function TutorNexCard() {
             </p>
           </div>
           <p className="mt-2 max-w-xl text-sm text-muted-foreground">
-            15 trilhas de matéria em três níveis — Fundações, Aprofundamento e Domínio Avançado.
-            Blocos de 5 questões que calibram sua proficiência e destravam níveis mais altos, no estilo TRI do ENEM.
+            15 trilhas de matéria em três etapas — Fundações, Aprofundamento e Domínio Avançado.
+            Blocos de 5 questões que calibram sua proficiência e destravam etapas mais avançadas, no estilo TRI do ENEM.
           </p>
           <div className="mt-4 h-4 w-full overflow-hidden rounded-full bg-background/60">
             <div
@@ -211,7 +212,7 @@ function TodayCard() {
         <div className="flex flex-wrap gap-2 text-xs">
           <span className="inline-flex items-center gap-1 rounded-full border border-border bg-background/40 px-3 py-1"><Flame className="h-3.5 w-3.5 text-highlight" /> {xp.streak} {xp.streak === 1 ? 'dia' : 'dias'}</span>
           <span className="inline-flex items-center gap-1 rounded-full border border-border bg-background/40 px-3 py-1"><Sparkles className="h-3.5 w-3.5 text-accent" /> {xp.totalXp} XP</span>
-          <span className="rounded-full border border-border bg-background/40 px-3 py-1">Nível {xp.level}</span>
+          <span className="rounded-full border border-border bg-background/40 px-3 py-1">Nível {xp.level} · {levelTitle(xp.level)}</span>
         </div>
       </div>
       <div className="mt-5">

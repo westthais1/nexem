@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { FoxMascot } from "@/components/FoxMascot";
 import { Button } from "@/components/ui/button";
 import { XP_GAIN_EVENT, stageForLevel, type XpGainDetail } from "@/lib/xp";
+import { levelTitle } from '@/lib/gamification';
 
 type Toast = XpGainDetail & { key: number };
 
@@ -49,7 +50,7 @@ export function XpCelebration() {
           <div className="relative w-full max-w-sm rounded-lg border border-primary/50 bg-card p-4 text-center card-glow xp-pop">
             <div className="relative mx-auto h-24 w-24"><span aria-hidden="true" className="levelup-spin-rays absolute -inset-8 rounded-full"/><FoxMascot stage={stageForLevel(celebration.level).id} className="relative h-24 w-24" /></div>
             <h2 key={celebration.level} className="game-number-pop mt-2 text-2xl font-semibold text-foreground text-glow-neon">
-              {celebration.evolved ? "Sua raposa evoluiu!" : `Nível ${celebration.level}!`}
+              {celebration.evolved ? "Sua raposa evoluiu!" : `Nível ${celebration.level} · ${levelTitle(celebration.level)}`}
             </h2>
             <p className="mt-2 text-sm text-muted-foreground">
               {celebration.evolved

@@ -28,7 +28,7 @@ export function PublicPageShell({ children }: { children: ReactNode }) {
         <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 sm:flex-row">
           <img src={nexemLogo.url} alt="nexem" className="h-8 w-auto" />
           <p className="text-center text-xs text-muted-foreground sm:text-right">
-            Nexem — Estudo adaptativo para o ENEM. Pratique no seu nível e evolua todos os dias.
+            Nexem — Estudo adaptativo para o ENEM. Pratique no seu ritmo e evolua todos os dias.
           </p>
         </div>
       </footer>

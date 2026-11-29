@@ -8,6 +8,7 @@ import { useQuery } from "@tanstack/react-query";
 import { defaultProgress, fetchProgress } from "@/lib/progress";
 import { XP_REWARDS, foxMessage } from "@/lib/xp";
 import { AnimatedProgress } from "@/components/GameEffects";
+import { levelTitle } from '@/lib/gamification';
 
 /** Widget "Progresso & Mascote" da Dashboard. */
 export function ProgressMascot() {
@@ -53,7 +54,7 @@ export function ProgressMascot() {
               <div>
                 <p className="text-sm text-muted-foreground">Nível atual</p>
                 <p className="text-3xl font-semibold text-foreground text-glow-neon">
-                  Nível {xp.level}
+                  Nível {xp.level} · {levelTitle(xp.level)}
                 </p>
               </div>
               <div className="text-right">

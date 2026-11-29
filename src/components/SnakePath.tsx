@@ -84,7 +84,7 @@ export function RewardModal({ open, xp, title, onClose }: { open: boolean; xp: n
         <h2 className="mt-4 font-display text-2xl font-bold">Desafio concluído!</h2>
         <p className="mt-1 text-sm text-muted-foreground">{title}</p>
         <p className="mt-4 text-3xl font-bold text-primary">+{xp} XP 🪙</p>
-        <p className="mt-1 text-xs text-muted-foreground">O próximo nível da trilha foi liberado.</p>
+        <p className="mt-1 text-xs text-muted-foreground">A próxima etapa da trilha foi liberada.</p>
         <button type="button" onClick={onClose} className="mt-6 w-full rounded-2xl border-b-4 border-primary/60 bg-primary py-3 font-bold text-primary-foreground transition-transform hover:-translate-y-0.5 active:translate-y-0.5">
           Continuar
         </button>

@@ -48,13 +48,13 @@ export const Route = createFileRoute("/landing")({
       {
         name: "description",
         content:
-          "15 minutos por dia, 10 questões no seu nível e o Tutor Nex guiando cada passo. O Desafio Diário do Nexem é grátis e cabe em qualquer rotina.",
+          "15 minutos por dia, 10 questões no seu ritmo e o Tutor Nex guiando cada passo. O Desafio Diário do Nexem é grátis e cabe em qualquer rotina.",
       },
       { property: "og:title", content: "Nexem — 15 minutos por dia. Todo dia. Até o ENEM." },
       {
         property: "og:description",
         content:
-          "Um desafio diário de 15 minutos com 10 questões no seu nível e o Tutor Nex. Grátis, todo dia.",
+          "Um desafio diário de 15 minutos com 10 questões no seu ritmo e o Tutor Nex. Grátis, todo dia.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -75,7 +75,7 @@ const FEATURES: Feature[] = [
   {
     icon: Flame,
     title: "Desafio Diário",
-    text: "O coração do Nexem: 10 questões no seu nível em 15 minutos. Grátis, todo dia.",
+    text: "O coração do Nexem: 10 questões no seu ritmo em 15 minutos. Grátis, todo dia.",
     tone: "bg-primary/15 text-primary",
     tag: "Seus 15 minutos",
   },
@@ -88,7 +88,7 @@ const FEATURES: Feature[] = [
   },
   {
     icon: Trophy,
-    title: "Níveis de Maestria",
+    title: "Etapas de Maestria",
     text: "Cada desafio diário conta: avance por matéria das Fundações ao Domínio Avançado.",
     tone: "bg-warning/25 text-warning-foreground",
     tag: "Evolução visível",
@@ -107,13 +107,13 @@ const STEPS = [
     n: "01",
     icon: Gauge,
     title: "Entender",
-    text: "Um diagnóstico rápido mostra seu nível atual em cada área.",
+    text: "Um diagnóstico rápido mostra sua proficiência estimada em cada área.",
   },
   {
     n: "02",
     icon: Target,
     title: "Treinar 15 minutos",
-    text: "Todo dia, 10 questões ajustadas ao seu nível. Seus acertos e erros calibram o desafio de amanhã.",
+    text: "Todo dia, 10 questões ajustadas à sua proficiência estimada. Seus acertos e erros calibram o desafio de amanhã.",
   },
   {
     n: "03",
@@ -290,7 +290,7 @@ function LandingPage() {
               className="mt-7 max-w-4xl text-5xl font-bold leading-[0.98] text-white md:text-7xl"
             />
             <Reveal as="p" delay={300} className="mt-6 max-w-xl text-base leading-relaxed text-white/85 md:text-lg">
-              Todo dia, 10 questões no seu nível e o Tutor Nex guiando o raciocínio. Um treino curto
+              Todo dia, 10 questões no seu ritmo e o Tutor Nex guiando o raciocínio. Um treino curto
               que cabe em qualquer rotina e vira pontos no ENEM.
             </Reveal>
             <Reveal variant="rise" delay={450} className="mt-9 flex flex-col gap-3 sm:flex-row">
@@ -315,7 +315,7 @@ function LandingPage() {
       <div className="mt-10 bg-background py-4" aria-hidden="true">
         <VelocityMarquee>
           <div className="flex items-center gap-10 text-xs font-bold uppercase tracking-[0.2em] text-muted-foreground">
-            {["15 minutos por dia", "Desafio Diário", "Tutor Nex", "Níveis de Maestria", "Simulado Completo", "Redação Inteligente", "Estatísticas TRI"].map((item) => (
+            {["15 minutos por dia", "Desafio Diário", "Tutor Nex", "Etapas de Maestria", "Simulado Completo", "Redação Inteligente", "Estatísticas TRI"].map((item) => (
               <span key={item} className="inline-flex items-center gap-10">
                 {item} <Sparkles className="h-3.5 w-3.5 text-primary" />
               </span>
@@ -334,7 +334,7 @@ function LandingPage() {
               <WordsReveal className="mt-6 text-4xl font-bold leading-tight text-foreground md:text-6xl" text="O objetivo de cada dia: 15 minutos." />
               <p className="mt-5 max-w-2xl text-base leading-relaxed text-muted-foreground md:text-lg">
                 Você não precisa de horas. Precisa aparecer todo dia. O Nexem transforma 15 minutos em um treino certeiro:
-                10 questões no seu nível, com o Tutor Nex ajudando quando você trava.
+                10 questões no seu ritmo, com o Tutor Nex ajudando quando você trava.
               </p>
               <Button onClick={openAuth} size="lg" className="landing-press landing-shine relative mt-8 h-13 overflow-hidden rounded-xl px-6 text-base">
                 Fazer meus 15 minutos de hoje <ArrowRight />
@@ -342,7 +342,7 @@ function LandingPage() {
             </Reveal>
 
             <RevealStagger className="relative grid gap-4">
-              {[{ n: "01", v: "15 minutos", s: "a meta diária do Nexem" }, { n: "02", v: "10 questões", s: "no seu nível, sem sobrecarga" }, { n: "03", v: "todo dia", s: "sequência que vira progresso" }].map((item, index) => (
+              {[{ n: "01", v: "15 minutos", s: "a meta diária do Nexem" }, { n: "02", v: "10 questões", s: "no seu ritmo, sem sobrecarga" }, { n: "03", v: "todo dia", s: "sequência que vira progresso" }].map((item, index) => (
                 <RevealItem key={item.n} variant={index % 2 === 0 ? "left" : "right"} className={`flex items-center gap-5 border border-border bg-card p-5 shadow-sm motion-safe:transition-transform motion-safe:hover:translate-x-2 ${index === 1 ? "lg:ml-10" : ""}`}>
                   <span className="text-sm font-bold text-primary">{item.n}</span>
                   <div>
@@ -515,7 +515,7 @@ function LandingPage() {
         <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 sm:flex-row">
           <img src={nexemLogo.url} alt="nexem" className="h-8 w-auto" />
           <p className="text-center text-xs text-muted-foreground sm:text-right">
-            Nexem — 15 minutos por dia para o ENEM. Pratique no seu nível e evolua todos os dias.
+            Nexem — 15 minutos por dia para o ENEM. Pratique no seu ritmo e evolua todos os dias.
           </p>
         </div>
       </footer>

@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Standardize global Nível, estimated Proficiência and subject/trail Etapa copy; clarify 2+6+2 challenge description and keep progress outside workspace scrolling. 84 tests and isolated 944/394/320px tooltip/scroll checks passed; automatic build OK. No data logic, queries or schema changed; signed-in account flow not exercised.
+
 - [x] Simplify Desafio Diário presentation: shields/milestones disclose at 3 streak days, title streak pill retained, title renamed and week states distinguished. 31 tests and isolated desktop/mobile presentation checks passed; automatic build OK. Account flow not exercised; no account logic/data changes or publishing.
 
 - [x] Match the sidebar Nexem Pro card to brand teal instead of amber; content and actions preserved, isolated sizing/menu checks and automatic build passed.

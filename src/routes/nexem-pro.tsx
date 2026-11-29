@@ -7,7 +7,7 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/
 import { PRO_PLANS } from "@/lib/subscription";
 
 const TITLE = "Nexem Pro — vantagens e comparação com o plano grátis";
-const DESC = "Descubra o que o Nexem Pro desbloqueia: Níveis de Maestria, Prova Completa nos dois dias e Tutor Nex ilimitado. Compare com o plano grátis.";
+const DESC = "Descubra o que o Nexem Pro desbloqueia: Etapas de Maestria, Prova Completa nos dois dias e Tutor Nex ilimitado. Compare com o plano grátis.";
 
 export const Route = createFileRoute("/nexem-pro")({
   head: () => ({
@@ -28,7 +28,7 @@ export const Route = createFileRoute("/nexem-pro")({
 const money = (cents: number) => (cents / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 
 const BENEFITS = [
-  { icon: Layers, title: "Níveis de Maestria completos", text: "15 trilhas com 3 níveis cada — de Fundações a Domínio Avançado — para dominar cada assunto no seu ritmo." },
+  { icon: Layers, title: "Etapas de Maestria completas", text: "15 trilhas com 3 etapas cada — de Fundações a Domínio Avançado — para dominar cada assunto no seu ritmo." },
   { icon: FileText, title: "Prova Completa nos dois dias", text: "180 questões no formato oficial, com cronômetro, cartão-resposta e correção pela TRI ao entregar." },
   { icon: Brain, title: "Tutor Nex ilimitado", text: "Peça quantas pistas socráticas quiser. O Nex guia seu raciocínio sem entregar a resposta." },
   { icon: Zap, title: "Desafio Diário sempre grátis", text: "Seu hábito diário de 10 questões continua liberado para todos, com ou sem Pro." },
@@ -38,7 +38,7 @@ type Cell = boolean | string;
 const COMPARE: { feature: string; free: Cell; pro: Cell }[] = [
   { feature: "Desafio Diário (10 questões)", free: true, pro: true },
   { feature: "Tutor Nex", free: "3 consultas a cada 24h", pro: "Ilimitado" },
-  { feature: "Níveis de Maestria", free: false, pro: true },
+  { feature: "Etapas de Maestria", free: false, pro: true },
   { feature: "Prova Completa (2 dias, 180 questões)", free: false, pro: true },
   { feature: "Redação, Raio-X e Estatísticas", free: true, pro: true },
 ];
@@ -62,7 +62,7 @@ function NexemProPage() {
         <span className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-4 py-1 text-sm font-semibold text-primary">
           <Crown className="h-4 w-4" /> Nexem Pro
         </span>
-        <h1 className="mt-6 font-display text-4xl font-bold leading-tight md:text-6xl">Nexem Pro: seu próximo nível no ENEM</h1>
+        <h1 className="mt-6 font-display text-4xl font-bold leading-tight md:text-6xl">Nexem Pro: seu próximo passo no ENEM</h1>
         <p className="mx-auto mt-5 max-w-2xl text-lg text-muted-foreground">
           Mais profundidade no treino, a prova completa no formato oficial e o Tutor Nex sempre ao seu lado.
         </p>
@@ -155,7 +155,7 @@ function NexemProPage() {
         <div className="rounded-3xl bg-primary/10 p-10">
           <Sparkles className="mx-auto h-8 w-8 text-primary" />
           <h2 className="mt-4 font-display text-3xl font-bold">Comece grátis hoje</h2>
-          <p className="mt-3 text-muted-foreground">Faça seu primeiro Desafio Diário e descubra seu nível.</p>
+          <p className="mt-3 text-muted-foreground">Faça seu primeiro Desafio Diário e descubra sua proficiência estimada.</p>
           <Button asChild size="lg" className="mt-6">
             <Link to="/landing" search={{ preview: true }}>Criar minha conta <ArrowRight /></Link>
           </Button>

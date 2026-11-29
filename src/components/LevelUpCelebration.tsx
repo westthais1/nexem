@@ -50,7 +50,7 @@ export function LevelUpCelebration({ open, level, onClose, confetti=true }: { op
         <div className="levelup-spin-rays pointer-events-none absolute inset-x-0 top-0 mx-auto h-48 w-48 rounded-full" aria-hidden />
         <Crown className="levelup-crown relative mx-auto h-10 w-10 fill-primary text-primary" />
         <img src={foxAsset.url} alt="Raposa comemorando" className="fox-party relative mx-auto -mt-1 h-24 w-24 object-contain" />
-        <p className="mt-2 text-xs font-bold uppercase tracking-[0.2em] text-accent">Subiu de nível!</p>
+        <p className="mt-2 text-xs font-bold uppercase tracking-[0.2em] text-accent">Nova etapa liberada!</p>
         <h2 key={level} className="game-number-pop mt-1 text-3xl font-bold text-foreground" style={{ fontFamily: "var(--font-display)" }}>
           {level}
         </h2>
