@@ -96,8 +96,6 @@ function HeroBanner() {
   return (
     <section className="relative overflow-hidden rounded-2xl border border-border bg-card card-glow">
       <div className="bg-aurora absolute inset-0 opacity-70" />
-      <div className="absolute -right-16 -top-16 h-64 w-64 rounded-full bg-primary/20 blur-3xl" />
-      <div className="absolute -bottom-20 left-1/3 h-56 w-56 rounded-full bg-accent/15 blur-3xl" />
       <div className="relative px-7 py-8 md:px-12 md:py-12">
         <span className="inline-flex items-center gap-2 rounded-full border border-border bg-background/40 px-3 py-1 text-xs font-medium text-muted-foreground backdrop-blur">
           <span className="h-1.5 w-1.5 rounded-full bg-primary" />
@@ -131,7 +129,6 @@ function TutorNexCard() {
   return (
     <section className="mt-4 overflow-hidden rounded-2xl border border-border bg-card card-glow">
       <div className="relative grid gap-6 p-6 md:grid-cols-[1fr_auto] md:items-center md:p-8">
-        <div className="absolute -right-12 -top-12 h-48 w-48 rounded-full bg-accent/15 blur-3xl" />
         <div className="relative">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <h2
@@ -141,7 +138,7 @@ function TutorNexCard() {
               Treine com Tutor Nex
             </h2>
             <p className="flex items-baseline gap-1 text-xs text-muted-foreground">
-              <span className="text-2xl font-semibold text-foreground text-glow-neon">{total}</span>
+              <span className="text-2xl font-semibold text-accent">{total}</span>
               de {goal} questões rumo ao domínio
             </p>
           </div>
@@ -172,7 +169,7 @@ function TutorNexCard() {
         </div>
         {isPremium ? <Link
           to="/simulado"
-          className="relative inline-flex items-center justify-center gap-2 rounded-lg bg-accent px-5 py-2.5 text-sm font-semibold text-accent-foreground transition-all hover:bg-accent/90 hover:shadow-[0_0_28px_-6px_var(--electric)]"
+          className="relative inline-flex items-center justify-center gap-2 rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground transition-all hover:bg-primary/90"
         >
           Começar treino
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg>

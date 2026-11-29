@@ -16,7 +16,7 @@ export function NexSays({ mood, children }: { mood: NexMood; children: React.Rea
   return (
     <div className="flex min-w-0 items-center gap-3">
       <NexMascot mood={mood} />
-      <p key={String(children)} role="status" className="nex-bubble relative min-w-0 max-w-xs flex-1 rounded-lg rounded-bl-sm border border-border bg-card px-4 py-2.5 text-sm font-medium text-foreground shadow-sm">
+      <p key={String(children)} role="status" className="nex-bubble relative min-w-0 max-w-xs flex-1 rounded-lg rounded-bl-sm border border-fox/35 bg-fox/5 px-4 py-2.5 text-sm font-medium text-foreground shadow-sm">
         {children}
       </p>
     </div>

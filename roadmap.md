@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Combinar teal com laranja da raposa nos detalhes e fundos suaves; preservar botões e navegação teal e recompensas âmbar, sem alterar dados.
+
 - [x] Polish UI only: reward-only amber, filled active streak flames, display headings, original Nex SVG with four moods/three challenge bubbles, confirmed mission feedback and hover-only challenge start. 84 tests, automatic build and isolated desktop/mobile/reduced-motion checks passed; no data logic changed or account writes, signed-in flow not exercised.
 
 - [x] Standardize global Nível, estimated Proficiência and subject/trail Etapa copy; clarify 2+6+2 challenge description and keep progress outside workspace scrolling. 84 tests and isolated 944/394/320px tooltip/scroll checks passed; automatic build OK. No data logic, queries or schema changed; signed-in account flow not exercised.
