@@ -17,6 +17,8 @@ import { XpCelebration } from "@/components/XpCelebration";
 import { StatPills } from "@/components/StatPills";
 import { StudentOnboarding } from "@/components/StudentOnboarding";
 import { Button } from "@/components/ui/button";
+import { SidebarAccount } from "@/components/SidebarAccount";
+import { useXp } from "@/hooks/use-xp";
 import { ensureProfile } from "@/lib/profile";
 import { fetchStudentProfile, type StudentProfile } from "@/lib/student-profile";
 import appCss from "../styles.css?url";
@@ -148,7 +150,7 @@ const NAV_ITEMS = [
   { to: "/redacao", label: "Redação Inteligente", icon: PenLine },
   { to: "/materiais", label: "Meus Materiais", icon: FolderOpen },
   { to: "/estatisticas", label: "Estatísticas", icon: BarChart3 },
-  { to: "/raio-x", label: "Entenda como funciona o ENEM", icon: ScanSearch },
+  { to: "/raio-x", label: "Como funciona o ENEM", icon: ScanSearch },
   { to: "/perfil", label: "Meu perfil e cronograma", icon: UserRound },
 ] as const;
 
@@ -180,11 +182,11 @@ function Sidebar() {
       )}
 
       <aside
-        className={`fixed inset-y-0 left-0 z-50 flex h-dvh max-h-dvh w-64 flex-col border-r border-sidebar-border bg-sidebar transition-transform duration-300 md:h-screen md:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-50 flex h-dvh max-h-dvh w-72 flex-col overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden [@media(min-height:700px)]:overflow-y-visible border-r border-sidebar-border bg-sidebar transition-transform duration-300 md:h-screen md:translate-x-0 ${
           mobileOpen ? "translate-x-0" : "-translate-x-full"
         } md:sticky md:top-0 md:z-0`}
       >
-        <div className="flex items-center justify-between px-5 py-6">
+        <div className="flex shrink-0 items-center justify-between px-5 py-4">
           <Brand />
           <button
             aria-label="Fechar menu"
@@ -197,7 +199,7 @@ function Sidebar() {
           </button>
         </div>
 
-        <nav className="min-h-0 flex-1 space-y-1 overflow-y-auto px-3 pb-3">
+        <nav className="flex-1 shrink-0 space-y-0.5 px-3 pb-2">
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
             return (
@@ -205,19 +207,19 @@ function Sidebar() {
                 key={item.to}
                 to={item.to}
                 onClick={() => setMobileOpen(false)}
-                className="group flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-sidebar-foreground/70 transition-colors hover:bg-sidebar-accent hover:text-sidebar-foreground aria-[current=page]:bg-sidebar-accent aria-[current=page]:text-sidebar-foreground"
+                className="group flex min-w-0 items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium text-sidebar-foreground/70 transition-colors hover:bg-sidebar-accent hover:text-sidebar-foreground aria-[current=page]:bg-sidebar-accent aria-[current=page]:text-sidebar-foreground"
                 activeProps={{
                   className: "bg-sidebar-accent text-sidebar-foreground",
                 }}
               >
                 <Icon className="h-5 w-5 shrink-0 text-muted-foreground transition-colors group-hover:text-sidebar-foreground [&[data-active=true]]:text-primary" />
-                <span>{item.label}</span>
+                <span className="min-w-0">{item.label}</span>
               </Link>
             );
           })}
         </nav>
 
-        <div className="shrink-0 border-t border-sidebar-border bg-sidebar p-4">
+        <div className="shrink-0 border-t border-sidebar-border bg-sidebar p-3">
           <UserMenu />
         </div>
       </aside>
@@ -239,6 +241,7 @@ function Brand() {
 
 function UserMenu() {
   const { isPremium, openUpgrade } = useSubscription();
+  const { streak } = useXp();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [user, setUser] = useState<{ email: string; name: string } | null>(null);
@@ -256,10 +259,6 @@ function UserMenu() {
     return () => sub.subscription.unsubscribe();
   }, []);
 
-  const initials = user?.name
-    ? user.name.split(/\s+/).slice(0, 2).map((p) => p[0]?.toUpperCase()).join("")
-    : "?";
-
   async function handleLogout() {
     await queryClient.cancelQueries();
     queryClient.clear();
@@ -271,30 +270,14 @@ function UserMenu() {
   if (!user) return null;
 
   return (
-    <div className="space-y-2">
-      <Button variant="outline" className="w-full" onClick={openUpgrade}>{isPremium ? 'Nexem Pro' : 'Conhecer Nexem Pro'}</Button>
-      <Button variant="ghost" className="w-full justify-start" onClick={() => navigate({ to: '/perfil' })}>Editar meu perfil</Button>
-      <div className="flex items-center gap-3 rounded-lg px-3 py-2">
-        <div className="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-primary to-accent text-sm font-semibold text-primary-foreground">
-          {initials}
-        </div>
-        <div className="min-w-0">
-          <p className="truncate text-sm font-medium text-sidebar-foreground">{user.name}</p>
-          <p className="truncate text-xs text-muted-foreground">{user.email}</p>
-        </div>
-      </div>
-      <button
-        onClick={handleLogout}
-        className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-sidebar-foreground/70 transition-colors hover:bg-sidebar-accent hover:text-sidebar-foreground"
-      >
-        <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
-          <path d="M16 17l5-5-5-5" />
-          <path d="M21 12H9" />
-        </svg>
-        Sair
-      </button>
-    </div>
+    <SidebarAccount
+      user={user}
+      streak={streak}
+      isPremium={isPremium}
+      onUpgrade={openUpgrade}
+      onProfile={() => navigate({ to: "/perfil" })}
+      onLogout={() => { void handleLogout(); }}
+    />
   );
 }
 

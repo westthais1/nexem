@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Compact sidebar navigation, add amber Pro card, account dropdown and shared account streak; isolated presentation fits at 700px and 639px with menu callbacks verified, automatic build passes. No sign-in, account writes or publishing; authenticated actions not exercised.
+
 - [x] Redesenho da landing em oito seções revertido a pedido do usuário; versão anterior restaurada e correção da abertura do formulário de acesso mantida.
 
 - [x] Animar somente a apresentação de baú, respostas, combo, chefe, trilhas, sequência, celebrações, barras, medalhas e convite diário; tipos, compilação automática e 79 testes passaram. Landing conferida sem erros; /desafio redireciona sem login, portanto jornada autenticada não verificada. Sem dados reais escritos nem publicação.
