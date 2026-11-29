@@ -1,4 +1,4 @@
-import { Flame } from "lucide-react";
+import { StreakFlame } from "@/components/StreakFlame";
 
 import { useXp } from "@/hooks/use-xp";
 import { lastDays } from "@/lib/xp";
@@ -18,7 +18,7 @@ export function StreakCard({ className }: { className?: string }) {
               xp.streak > 0 ? "bg-primary/15 text-primary" : "bg-secondary text-muted-foreground"
             }`}
           >
-            <Flame aria-hidden="true" className={`game-flame text-highlight ${xp.streak>=7 ? "flame-hot h-7 w-7" : xp.streak>=3 ? "flame-warm h-6 w-6" : "h-5 w-5"}`} />
+            <StreakFlame days={xp.streak} className={xp.streak>=7 ? "flame-hot h-7 w-7" : xp.streak>=3 ? "flame-warm h-6 w-6" : "h-5 w-5"} />
           </span>
           <div>
             <p key={xp.streak} className="game-number-pop text-2xl font-semibold text-foreground">
@@ -39,7 +39,7 @@ export function StreakCard({ className }: { className?: string }) {
             <span
               className={`flex h-8 w-full items-center justify-center rounded-lg border text-[11px] font-semibold ${
                 d.active
-                  ? "border-primary/50 bg-primary/20 text-primary"
+                  ? "border-highlight/50 bg-highlight text-highlight-foreground"
                   : "border-border bg-background/40 text-muted-foreground"
               }`}
             >

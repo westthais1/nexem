@@ -90,7 +90,7 @@ const FEATURES: Feature[] = [
     icon: Trophy,
     title: "Etapas de Maestria",
     text: "Cada desafio diário conta: avance por matéria das Fundações ao Domínio Avançado.",
-    tone: "bg-warning/25 text-warning-foreground",
+    tone: "bg-primary/15 text-primary",
     tag: "Evolução visível",
   },
   {
@@ -328,7 +328,7 @@ function LandingPage() {
         <div className="mx-auto max-w-6xl">
           <div className="grid items-center gap-12 lg:grid-cols-[1fr_0.9fr]">
             <Reveal variant="rise">
-              <span className="inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-warning/25 text-warning-foreground">
+              <span className="inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-primary/15 text-primary">
                 <Zap className="h-7 w-7" />
               </span>
               <WordsReveal className="mt-6 text-4xl font-bold leading-tight text-foreground md:text-6xl" text="O objetivo de cada dia: 15 minutos." />
@@ -568,7 +568,7 @@ function ProductMockup() {
 
   return (
     <div className="relative mx-auto w-full max-w-[640px]" aria-label="Exemplo da experiência do Desafio Diário">
-      <div className="absolute -right-3 -top-5 z-20 rounded-full bg-accent px-4 py-2 text-xs font-bold text-accent-foreground shadow-lg" aria-live="polite">
+      <div className={`absolute -right-3 -top-5 z-20 rounded-full px-4 py-2 text-xs font-bold shadow-lg ${confirmed ? 'bg-highlight text-highlight-foreground' : 'bg-accent text-accent-foreground'}`} aria-live="polite">
         {confirmed ? "+10 XP" : "Treino ao vivo"}
       </div>
       <div className="overflow-hidden rounded-[28px] border-[10px] border-foreground bg-card shadow-2xl shadow-foreground/20">
@@ -579,7 +579,7 @@ function ProductMockup() {
             <div className="mt-3 px-3 py-2 text-xs text-muted-foreground">Meu progresso</div>
             <div className="mt-1 px-3 py-2 text-xs text-muted-foreground">Simulados</div>
             <div className="mt-auto rounded-xl bg-primary/15 p-3">
-              <Flame className="h-5 w-5 text-primary" />
+              <Flame aria-hidden="true" className="h-5 w-5 fill-highlight text-highlight" />
               <p className="mt-2 text-xs font-bold text-foreground">Sequência: 12 dias</p>
               <p className="mt-1 text-[10px] text-muted-foreground">Seu melhor ritmo até agora.</p>
             </div>

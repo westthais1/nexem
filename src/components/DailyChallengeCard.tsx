@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { AnimatedProgress } from "@/components/GameEffects";
-import { Flame } from "lucide-react";
+import { StreakFlame } from "@/components/StreakFlame";
 
 import { useXp } from "@/hooks/use-xp";
 import { XP_REWARDS } from "@/lib/xp";
@@ -32,7 +32,7 @@ export function DailyChallengeCard() {
                 Desafio Diário Nexem
               </h2>
               <span className="inline-flex items-center gap-1.5 rounded-full border border-primary/40 bg-primary/10 px-3 py-1 text-sm font-semibold text-primary">
-                <Flame aria-hidden="true" className={`h-4 w-4 ${!completo ? "game-sway" : ""}`} /> {xp.streak} {xp.streak === 1 ? "dia" : "dias"}
+                <StreakFlame days={xp.streak} className="h-4 w-4" /> {xp.streak} {xp.streak === 1 ? "dia" : "dias"}
               </span>
             </div>
             <p className="mt-2 max-w-xl text-sm text-muted-foreground">

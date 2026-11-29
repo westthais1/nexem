@@ -17,6 +17,7 @@ import { subjectOf } from '@/lib/mastery';
 import { useEffect, useState } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { levelTitle } from '@/lib/gamification';
+import { StreakFlame } from '@/components/StreakFlame';
 
 function useFirstName() {
   const [name, setName] = useState<string | null>(null);
@@ -82,7 +83,7 @@ function SimpleStats() {
     <div className="mt-6 flex flex-wrap gap-2">
       {items.map(({ icon: Icon, label, hint }) => (
         <span key={hint} aria-label={`${hint}: ${label}`} className="inline-flex items-center gap-2 rounded-full border border-border bg-background/50 px-4 py-2 text-sm font-semibold text-foreground backdrop-blur">
-          <Icon className="h-4 w-4 text-primary" aria-hidden />
+          {hint === "Sequência" ? <StreakFlame days={xp.streak} className="h-4 w-4" /> : <Icon className="h-4 w-4 text-primary" aria-hidden />}
           {label}
         </span>
       ))}
@@ -210,7 +211,7 @@ function TodayCard() {
           {data?.notaAlvo != null && <p className="mt-2 inline-flex items-center gap-1.5 text-sm text-muted-foreground"><Target className="h-4 w-4 text-accent" /> Meta: <strong className="text-foreground">{data.notaAlvo} pontos</strong></p>}
         </div>
         <div className="flex flex-wrap gap-2 text-xs">
-          <span className="inline-flex items-center gap-1 rounded-full border border-border bg-background/40 px-3 py-1"><Flame className="h-3.5 w-3.5 text-highlight" /> {xp.streak} {xp.streak === 1 ? 'dia' : 'dias'}</span>
+          <span className="inline-flex items-center gap-1 rounded-full border border-border bg-background/40 px-3 py-1"><StreakFlame days={xp.streak} className="h-3.5 w-3.5" /> {xp.streak} {xp.streak === 1 ? 'dia' : 'dias'}</span>
           <span className="inline-flex items-center gap-1 rounded-full border border-border bg-background/40 px-3 py-1"><Sparkles className="h-3.5 w-3.5 text-accent" /> {xp.totalXp} XP</span>
           <span className="rounded-full border border-border bg-background/40 px-3 py-1">Nível {xp.level} · {levelTitle(xp.level)}</span>
         </div>

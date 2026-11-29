@@ -8,13 +8,13 @@ export function CountUp({ value }: { value: number }) {
 }
 
 export function ChestReward({ xp }: { xp: number }) {
-  return <div className="relative flex flex-col items-center justify-center rounded-lg border border-primary/30 bg-primary/5 p-5">
+  return <div className="relative flex flex-col items-center justify-center rounded-lg border border-highlight/40 bg-highlight/10 p-5">
     <div className="relative isolate flex h-20 w-24 items-center justify-center">
       <span aria-hidden="true" className="chest-glow pointer-events-none absolute inset-0 -z-10"/>
-      <PackageOpen aria-hidden="true" className="chest-open h-12 w-12 text-primary"/>
-      <span aria-hidden="true" className="game-coins pointer-events-none absolute inset-0">{Array.from({ length: 10 }, (_, i) => <Coins key={i} className="game-coin absolute left-1/2 top-1/2 h-4 w-4 text-warning-foreground"/>)}</span>
+      <PackageOpen aria-hidden="true" className="chest-open h-12 w-12 fill-highlight/20 text-foreground"/>
+      <span aria-hidden="true" className="game-coins pointer-events-none absolute inset-0">{Array.from({ length: 10 }, (_, i) => <Coins key={i} className="game-coin absolute left-1/2 top-1/2 h-4 w-4 fill-highlight text-highlight"/>)}</span>
     </div>
-    <h3 className="mt-2 font-semibold">Baú diário aberto</h3><p className="mt-1 text-sm text-primary">+<CountUp value={xp}/> XP recebidos</p>
+    <h3 className="mt-2 font-semibold">Baú diário aberto</h3><p className="mt-1 rounded-full bg-highlight px-2 py-1 text-sm font-semibold text-highlight-foreground">+<CountUp value={xp}/> XP recebidos</p>
   </div>;
 }
 
@@ -27,7 +27,7 @@ export function ComboBadge({ combo }: { combo: number }) {
   }, [combo]);
   if (visible < 2 && combo < 2) return null;
   const shown = combo >= 2 ? combo : visible;
-  return <span key={shown} className={`combo-badge inline-flex items-center gap-1 rounded-full border border-warning/50 bg-warning/15 px-2.5 py-1 text-sm font-semibold text-warning-foreground ${combo < 2 ? 'combo-out' : 'game-pop'} ${shown >= 5 ? 'combo-hot' : shown >= 3 ? 'combo-warm' : ''}`}><Flame aria-hidden="true" className="game-flame h-4 w-4"/>Combo x{shown}</span>;
+  return <span key={shown} className={`combo-badge inline-flex items-center gap-1 rounded-full border border-highlight/50 bg-highlight/15 px-2.5 py-1 text-sm font-semibold text-foreground ${combo < 2 ? 'combo-out' : 'game-pop'} ${shown >= 5 ? 'combo-hot' : shown >= 3 ? 'combo-warm' : ''}`}><Flame aria-hidden="true" className="game-flame h-4 w-4"/>Combo x{shown}</span>;
 }
 
 export function BossEntrance() {

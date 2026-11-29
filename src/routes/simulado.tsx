@@ -884,7 +884,7 @@ function HintPreview() {
   return (
     <section aria-label="Exemplo de pista do Nex" className="card-lift mb-6 grid gap-4 rounded-2xl border border-border bg-card p-5 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
       <div className="min-w-0">
-        <span className="inline-flex items-center rounded-full bg-highlight/20 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-highlight-foreground">
+        <span className="inline-flex items-center rounded-full bg-primary/10 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-primary">
           Assim funciona uma pista
         </span>
         <p className="mt-3 text-sm text-foreground">

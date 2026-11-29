@@ -1,5 +1,6 @@
-import { ChevronDown, Flame, LogOut, Sparkles, UserRound } from "lucide-react";
+import { ChevronDown, LogOut, Sparkles, UserRound } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { StreakFlame } from "@/components/StreakFlame";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -47,7 +48,7 @@ export function SidebarAccount({ user, streak, isPremium, onUpgrade, onProfile, 
                 <span className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-1.5">
                   <span className="truncate text-sm font-medium text-sidebar-foreground">{user.name}</span>
                   <span className="inline-flex shrink-0 items-center gap-0.5 text-xs font-semibold tabular-nums text-sidebar-foreground" aria-label={`${streak} dias de sequência`}>
-                    <Flame aria-hidden="true" className="h-3.5 w-3.5 text-highlight" />
+                    <StreakFlame days={streak} className="h-3.5 w-3.5" />
                     {streak}
                   </span>
                 </span>

@@ -39,7 +39,7 @@ export function TriSimulator() {
           <div
             className={`flex items-center gap-2 rounded-xl border px-4 py-2 text-sm font-medium ${
               data.status === "chute"
-                ? "border-warning/60 bg-warning/10 text-warning"
+                ? "border-accent/60 bg-accent/10 text-accent"
                 : data.status === "consistente"
                   ? "border-success/50 bg-success/10 text-success"
                   : "border-border bg-background/40 text-muted-foreground"
@@ -151,7 +151,7 @@ export function TriSimulator() {
 
           <div
             className={`mt-5 rounded-2xl border p-5 ${
-              data.status === "chute" ? "border-warning/60 bg-warning/10" : "border-primary/30 bg-primary/5"
+              data.status === "chute" ? "border-accent/60 bg-accent/10" : "border-primary/30 bg-primary/5"
             }`}
           >
             <h3 className="flex items-center gap-2 text-sm font-semibold text-foreground">

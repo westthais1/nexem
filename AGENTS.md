@@ -33,6 +33,6 @@
 - Align transitive React and React DOM versions with the app through package overrides; the legacy auth UI otherwise bundles a second dispatcher and cannot open.
 - Use the shared Motion-based `Reveal` components for scroll entrances; enable motion only after hydration, with native observation available and reduced motion off, so server-rendered content stays readable.
 - Landing-only pointer and scroll effects (progress bar, hero spotlight and chips, velocity marquee, tilt cards, step line, orbit rings) live in src/components/landing/LandingMotion.tsx and use `useRevealMotion`; they are decorative, pointer-only where hover is involved, and render static without motion.
-- The Tutor mascot uses NexMascot with its existing mood API and the supplied fox asset; reuse it to keep presentation consistent without changing practice flows.
+- Reuse NexMascot's SVG/mood API and shared streak/mission presentation; animate only confirmed values, keeping the question/path fox and activity rules intact.
 - Keep SidebarAccount presentational; the root supplies account identity, shared streak and existing plan/profile/logout actions so sidebar polish cannot change account rules.
 - Keep app progress outside workspace scrolling; public pages retain document scrolling so progress stays visible without changing landing motion.

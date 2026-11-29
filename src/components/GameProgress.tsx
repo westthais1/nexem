@@ -2,7 +2,9 @@ import { useEffect, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useServerFn } from '@tanstack/react-start';
 import { Link } from '@tanstack/react-router';
-import { Award, Check, Flame, Target } from 'lucide-react';
+import { Award } from 'lucide-react';
+import { DailyMissionCard } from '@/components/DailyMissionCard';
+import { StreakFlame } from '@/components/StreakFlame';
 import { getGameState, setWeeklyGoal } from '@/lib/gamification.functions';
 import { ACHIEVEMENTS, levelTitle, type AchievementKey } from '@/lib/gamification';
 import { useXp } from '@/hooks/use-xp';
@@ -34,7 +36,7 @@ export function DailyMissions() {
   if (!game.data) return null;
   return <section className="mt-6 border-t border-border pt-5" aria-label="Missões do dia"><h2 className="text-base font-semibold">Missões do dia</h2><ul className="mt-3 grid gap-3 sm:grid-cols-3">{missions.map(m => {
     const saved = game.data.missions.find(s => s.mission_key===m.key);
-    return <li key={m.key} className="rounded-lg border border-border bg-card p-3"><div className="flex items-center justify-between gap-2"><span className="text-sm font-medium">{m.title}</span>{saved?.rewarded_at ? <Check aria-label="Missão concluída" className="h-4 w-4 shrink-0 text-primary"/> : <Target className="h-4 w-4 shrink-0 text-muted-foreground"/>}</div><div className="mt-2 flex items-center justify-between text-xs text-muted-foreground"><span>{saved?.progress ?? 0}/{m.target}</span><span>{saved?.rewarded_at ? '+10 XP recebido' : '+10 XP'}</span></div><AnimatedProgress label={m.title} className="mt-2 h-1.5 w-full" value={saved?.progress ?? 0} max={m.target}/></li>;
+    return <DailyMissionCard key={m.key} title={m.title} progress={saved?.progress ?? 0} target={m.target} completed={Boolean(saved?.rewarded_at)} />;
   })}</ul></section>;
 }
 export function StreakWeek() {
@@ -74,13 +76,13 @@ export function GameOverview({ profile=false, compact=false }: {profile?:boolean
   return <section className="my-6 border-y border-border py-6" aria-label="Conquistas e meta semanal">
     <div className="flex flex-wrap items-center justify-between gap-5"><div><p className="text-xs font-semibold uppercase tracking-wide text-primary">Nível {xp.level} · {levelTitle(xp.level)}</p><p className="mt-1 text-lg font-semibold">{xp.totalXp} XP conquistados</p><AnimatedProgress className="mt-2 h-2 w-48 max-w-full" label="Progresso para o próximo nível" max={xp.xpParaProximo} value={xp.xpNoNivel}/><p className="mt-1 text-xs text-muted-foreground">{xp.xpParaProximo-xp.xpNoNivel} XP para o nível {xp.level+1}</p></div><div className="flex items-center gap-3"><svg role="img" aria-label={`Meta semanal: ${d.weeklyXp} de ${d.weeklyGoal} XP`} width="72" height="72" viewBox="0 0 72 72"><circle cx="36" cy="36" r="29" fill="none" strokeWidth="7" className="stroke-secondary"/><circle cx="36" cy="36" r="29" fill="none" strokeWidth="7" className="game-ring-fill stroke-primary" strokeDasharray={182.2} strokeDashoffset={182.2*(1-ratio)} transform="rotate(-90 36 36)"/><text x="36" y="41" textAnchor="middle" className="fill-foreground text-sm font-semibold">{Math.round(ratio*100)}%</text></svg><div><p className="text-sm font-semibold">Meta semanal</p><p className="text-xs text-muted-foreground">{d.weeklyXp}/{d.weeklyGoal} XP · desde segunda</p>{profile ? <div className="mt-2 flex gap-1" role="group" aria-label="Escolher meta semanal">{([100,200,300] as const).map(goal => <Button key={goal} size="sm" variant={d.weeklyGoal===goal ? 'default':'outline'} disabled={busy} aria-pressed={d.weeklyGoal===goal} onClick={() => void changeGoal(goal)}>{goal}</Button>)}</div> : <Button asChild variant="link" className="h-auto p-0 text-xs"><Link to="/perfil">Ajustar meta</Link></Button>}</div></div></div>
     {error && <p role="alert" className="mt-2 text-sm text-destructive">{error}</p>}
-    {!profile && !compact && !d.run?.completed && <p className="mt-4 flex items-center gap-2 text-sm font-medium text-primary"><Flame className="h-4 w-4"/>Falta pouco para manter sua sequência hoje<Button asChild variant="link"><Link to="/desafio">Concluir desafio</Link></Button></p>}
-    <div className="mt-5 flex items-center justify-between gap-3"><h2 className="flex items-center gap-2 text-base font-semibold"><Award className="h-5 w-5 text-accent"/>Minhas conquistas · {d.achievements.length}</h2>{!profile && <Button asChild variant="link"><Link to="/perfil">Ver todas</Link></Button>}</div>
+    {!profile && !compact && !d.run?.completed && <p className="mt-4 flex items-center gap-2 text-sm font-medium text-primary"><StreakFlame days={xp.streak} className="h-4 w-4"/>Falta pouco para manter sua sequência hoje<Button asChild variant="link"><Link to="/desafio">Concluir desafio</Link></Button></p>}
+    <div className="mt-5 flex items-center justify-between gap-3"><h2 className="flex items-center gap-2 text-base font-semibold"><Award className="h-5 w-5 text-highlight"/>Minhas conquistas · {d.achievements.length}</h2>{!profile && <Button asChild variant="link"><Link to="/perfil">Ver todas</Link></Button>}</div>
     <ul className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{(profile ? Object.entries(ACHIEVEMENTS) : d.achievements.slice(0,3).map(a => [a.achievement_key,ACHIEVEMENTS[a.achievement_key as AchievementKey]])).map(([key,raw]) => {
       const medal = raw as (typeof ACHIEVEMENTS)[AchievementKey] | undefined;
       if (!medal) return null;
       const earned = d.achievements.find(a => a.achievement_key===key);
-      return <li key={String(key)} className={`relative overflow-hidden flex items-start gap-3 rounded-lg border p-3 ${newMedals.includes(String(key)) ? "medal-new game-pop" : ""} ${!earned ? "medal-locked" : ""} ${earned ? 'border-primary/30 bg-primary/5' : 'border-border bg-muted'}`}><Award className={`h-7 w-7 shrink-0 ${earned ? 'text-primary' : 'text-muted-foreground'}`}/><div><p className="text-sm font-semibold">{medal.title}</p><p className="mt-1 text-xs text-muted-foreground">{earned ? `${new Date(earned.earned_at).toLocaleDateString('pt-BR')} · +20 XP` : medal.description}</p><p className="mt-1 text-xs text-muted-foreground">{earned ? 'Conquistada ✓' : 'Ainda não conquistada'}</p></div></li>;
+      return <li key={String(key)} className={`relative overflow-hidden flex items-start gap-3 rounded-lg border p-3 ${newMedals.includes(String(key)) ? "medal-new game-pop" : ""} ${!earned ? "medal-locked" : ""} ${earned ? 'border-highlight/40 bg-highlight/10' : 'border-border bg-muted'}`}><Award className={`h-7 w-7 shrink-0 ${earned ? 'text-highlight' : 'text-muted-foreground'}`}/><div><p className="text-sm font-semibold">{medal.title}</p><p className="mt-1 text-xs text-muted-foreground">{earned ? `${new Date(earned.earned_at).toLocaleDateString('pt-BR')} · +20 XP` : medal.description}</p><p className="mt-1 text-xs text-muted-foreground">{earned ? 'Conquistada ✓' : 'Ainda não conquistada'}</p></div></li>;
     })}</ul>{!profile && !d.achievements.length && <p className="mt-2 text-sm text-muted-foreground">Sua primeira medalha começa com o próximo desafio.</p>}
     {!compact && <DailyMissions/>}
   </section>;

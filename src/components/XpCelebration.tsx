@@ -39,7 +39,7 @@ export function XpCelebration() {
           <FoxMascot stage={stageForLevel(toast.level).id} className="h-12 w-12 shrink-0" animated={false} />
           <div>
             <p className="text-sm font-semibold text-foreground">{toast.label} concluída!</p>
-            <p className="text-sm text-primary">Você ganhou +{toast.amount} XP</p>
+            <p className="rounded bg-highlight/20 px-2 py-0.5 text-sm text-foreground">Você ganhou +{toast.amount} XP</p>
           </div>
         </div>
       )}
@@ -79,7 +79,7 @@ function Confetti() {
         const left = (i * 37) % 100;
         const delay = (i % 3) * 0.03;
         const duration = 1.1 + ((i % 5) * 0.08);
-        const colors = ["var(--primary)", "var(--electric)", "var(--warning)"];
+        const colors = ["var(--primary)", "var(--electric)", "var(--highlight)"];
         return (
           <span
             key={i}
