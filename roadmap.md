@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Match the sidebar Nexem Pro card to brand teal instead of amber; content and actions preserved, isolated sizing/menu checks and automatic build passed.
+
 - [x] Compact sidebar navigation, add amber Pro card, account dropdown and shared account streak; isolated presentation fits at 700px and 639px with menu callbacks verified, automatic build passes. No sign-in, account writes or publishing; authenticated actions not exercised.
 
 - [x] Redesenho da landing em oito seções revertido a pedido do usuário; versão anterior restaurada e correção da abertura do formulário de acesso mantida.

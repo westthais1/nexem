@@ -23,15 +23,15 @@ export function SidebarAccount({ user, streak, isPremium, onUpgrade, onProfile, 
 
   return (
     <div className="space-y-3">
-      <div className="rounded-lg border border-highlight/35 bg-highlight/10 p-3">
+      <div className="rounded-lg border border-primary/25 bg-primary/5 p-3">
         <p className="flex items-center gap-2 text-sm font-semibold text-sidebar-foreground">
-          <Sparkles aria-hidden="true" className="h-4 w-4 text-highlight" />
+          <Sparkles aria-hidden="true" className="h-4 w-4 text-primary" />
           Nexem Pro
         </p>
         <p className="mt-1 whitespace-nowrap text-[11px] leading-4 text-sidebar-foreground/80">
           Desbloqueie todos os níveis + Nex ilimitado
         </p>
-        <Button variant="highlight" size="sm" className="mt-2 w-full" onClick={onUpgrade}>
+        <Button variant="default" size="sm" className="mt-2 w-full" onClick={onUpgrade}>
           {isPremium ? "Meu Nexem Pro" : "Conhecer Nexem Pro"}
         </Button>
       </div>
