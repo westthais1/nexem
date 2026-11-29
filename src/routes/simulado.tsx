@@ -328,7 +328,14 @@ function MaestriaPage() {
               onClick={() => setView({ kind: "niveis", subject: s })}
               className="card-lift rounded-2xl border border-border bg-card p-5 text-left hover:border-primary/50 disabled:cursor-not-allowed disabled:opacity-40"
             >
-              <p className="text-base font-semibold text-foreground">{s.label}</p>
+              <div className="flex items-center justify-between gap-3">
+                <p className="text-base font-semibold text-foreground">{s.label}</p>
+                {!isPremium && (
+                  <span className="shrink-0 text-primary" role="img" aria-label="Matéria exclusiva do Nexem Pro">
+                    <Lock className="h-5 w-5" aria-hidden="true" />
+                  </span>
+                )}
+              </div>
               <p className="mt-1 text-xs text-muted-foreground">
                 {TRACK_LABEL[s.track]}
               </p>
