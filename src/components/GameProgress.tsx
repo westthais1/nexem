@@ -2,11 +2,12 @@ import { useEffect, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useServerFn } from '@tanstack/react-start';
 import { Link } from '@tanstack/react-router';
-import { Award, Check, Flame, Shield, Target } from 'lucide-react';
+import { Award, Check, Flame, Target } from 'lucide-react';
 import { getGameState, setWeeklyGoal } from '@/lib/gamification.functions';
 import { ACHIEVEMENTS, levelTitle, type AchievementKey } from '@/lib/gamification';
 import { useXp } from '@/hooks/use-xp';
-import { lastDays, syncXpFromAccount } from '@/lib/xp';
+import { syncXpFromAccount } from '@/lib/xp';
+import { DailyWeekTracker } from '@/components/DailyWeekTracker';
 import { AnimatedProgress } from '@/components/GameEffects';
 import { Button } from '@/components/ui/button';
 
@@ -39,7 +40,7 @@ export function DailyMissions() {
 export function StreakWeek() {
   const xp = useXp();
   const game = useGameState();
-  return <section className="mt-6 flex flex-wrap items-center justify-between gap-4 border-y border-border py-4" aria-label="Sequência semanal"><div className="flex gap-2">{lastDays(xp.history,7).map(d => <div key={d.day} className="flex flex-col items-center gap-1"><span aria-label={`${d.day}: ${d.active ? 'estudou' : game.data?.shieldDay===d.day ? 'protegido por escudo' : 'sem atividade'}`} className={`flex h-8 w-8 items-center justify-center rounded-full border text-sm ${d.active ? 'border-primary bg-primary text-primary-foreground' : 'border-border bg-secondary text-muted-foreground'}`}>{d.active ? <Check className="h-4 w-4"/> : game.data?.shieldDay===d.day ? <Shield aria-hidden="true" className="game-shield h-4 w-4"/> : '·'}</span><span className="text-xs text-muted-foreground">{d.label}</span></div>)}</div><div className="text-right"><p className="flex items-center gap-1 text-sm font-semibold text-primary"><Shield aria-hidden="true" className="game-shield h-4 w-4"/>{game.data?.shields ?? 0} escudos</p><div className="mt-2 flex gap-2">{[3,7,14,30].map(n => <span key={n} title={`Marco de ${n} dias`} className={`inline-flex items-center gap-1 text-xs ${xp.bestStreak>=n ? 'text-primary' : 'text-muted-foreground'}`}><Flame aria-hidden="true" className="game-flame h-3 w-3"/>{n}{xp.bestStreak>=n ? ' ✓' : ''}</span>)}</div></div></section>;
+  return <DailyWeekTracker history={xp.history} streak={xp.streak} bestStreak={xp.bestStreak} shields={game.data?.shields ?? 0} shieldDay={game.data?.shieldDay ?? null} />;
 }
 export function GameOverview({ profile=false, compact=false }: {profile?:boolean;compact?:boolean}) {
   const game = useGameState();

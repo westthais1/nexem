@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Simplify Desafio Diário presentation: shields/milestones disclose at 3 streak days, title streak pill retained, title renamed and week states distinguished. 31 tests and isolated desktop/mobile presentation checks passed; automatic build OK. Account flow not exercised; no account logic/data changes or publishing.
+
 - [x] Match the sidebar Nexem Pro card to brand teal instead of amber; content and actions preserved, isolated sizing/menu checks and automatic build passed.
 
 - [x] Compact sidebar navigation, add amber Pro card, account dropdown and shared account streak; isolated presentation fits at 700px and 639px with menu callbacks verified, automatic build passes. No sign-in, account writes or publishing; authenticated actions not exercised.
