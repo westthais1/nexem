@@ -136,21 +136,19 @@ export const getTriEstimate = createServerFn({ method: "GET" })
       : "Seu desempenho está equilibrado entre os níveis de dificuldade. Continue praticando para consolidar o padrão.";
   }
 
-  // Evolução dos últimos 7 dias: nota TRI acumulada até o fim de cada dia.
+  // Evolução dos últimos 7 dias (dias no fuso de São Paulo, igual ao servidor):
+  // nota TRI acumulada até o fim de cada dia.
+  const spDay = (date: Date) => date.toLocaleDateString("en-CA", { timeZone: "America/Sao_Paulo" });
+  const attemptDays = attempts.map((a) => spDay(new Date(a.created_at)));
   const serieSemanal: TriResult["serieSemanal"] = [];
   for (let i = 6; i >= 0; i--) {
-    const dia = new Date();
-    dia.setUTCHours(23, 59, 59, 999);
-    dia.setUTCDate(dia.getUTCDate() - i);
-    const ateODia = attempts.filter((a) => new Date(a.created_at) <= dia);
-    const doDia = attempts.filter((a) => {
-      const d = new Date(a.created_at);
-      return d <= dia && d > new Date(dia.getTime() - 24 * 60 * 60 * 1000);
-    });
+    const dia = spDay(new Date(Date.now() - i * 24 * 60 * 60 * 1000));
+    const ateODia = attempts.filter((_, idx) => attemptDays[idx]! <= dia);
+    const tentativas = attemptDays.filter((d) => d === dia).length;
     serieSemanal.push({
-      dia: dia.toISOString().slice(0, 10),
+      dia,
       nota: ateODia.length > 0 ? calcularNota(ateODia).nota : null,
-      tentativas: doDia.length,
+      tentativas,
     });
   }
 

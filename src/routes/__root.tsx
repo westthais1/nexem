@@ -11,7 +11,7 @@ import {
   HeadContent,
   Scripts,
 } from "@tanstack/react-router";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import { XpCelebration } from "@/components/XpCelebration";
 import { StatPills } from "@/components/StatPills";
@@ -302,6 +302,7 @@ function RootComponent() {
   const [profileError, setProfileError] = useState(false);
   const [retry, setRetry] = useState(0);
   const [subscriptionUserId, setSubscriptionUserId] = useState<string | null>(null);
+  const checkedUserId = useRef<string | null>(null);
 
   useEffect(() => {
     if (isLanding) return;
@@ -314,6 +315,7 @@ function RootComponent() {
     supabase.auth.getUser().then(async ({ data, error }) => {
       if (!active) return;
       if (error || !data.user) { navigate({ to: "/landing", replace: true }); return; }
+      checkedUserId.current = data.user.id;
       setSubscriptionUserId(data.user.id);
       await ensureProfile(data.user);
       const profile = await fetchStudentProfile(data.user.id);
@@ -323,14 +325,20 @@ function RootComponent() {
     }).catch(() => { if (active) setProfileError(true); });
 
     // Redirect to landing on sign-out.
-    const { data: sub } = supabase.auth.onAuthStateChange((event) => {
+    const { data: sub } = supabase.auth.onAuthStateChange((event, session) => {
       if (event === "SIGNED_OUT") {
+        checkedUserId.current = null;
         setSubscriptionUserId(null);
         setOnboardingProfile(null);
         setProfileReady(false);
         navigate({ to: "/landing", replace: true });
       }
-      if (event === "SIGNED_IN") setRetry((value) => value + 1);
+      // Supabase also emits SIGNED_IN when a tab regains focus. Only reload the
+      // gate when a different account signs in, otherwise in-progress work
+      // (simulados, redações) would be unmounted and lost.
+      if (event === "SIGNED_IN" && session?.user && session.user.id !== checkedUserId.current) {
+        setRetry((value) => value + 1);
+      }
     });
 
     return () => {

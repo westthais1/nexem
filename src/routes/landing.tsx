@@ -159,8 +159,12 @@ function LandingPage() {
     // Explicit preview keeps the landing visible without signing the student out.
     if (preview) return;
     let active = true;
+    let entering = false;
 
     async function enterApp(user: User) {
+      // getSession and the SIGNED_IN event can both fire on load; enter once.
+      if (entering) return;
+      entering = true;
       const [profile, progressCreated] = await Promise.all([
         ensureProfile(user).catch(() => ({ isNew: false, displayName: "", quizCompletedAt: null })),
         ensureProgressForUser(user.id).catch(() => false),

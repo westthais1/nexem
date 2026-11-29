@@ -105,18 +105,20 @@ function ProvaRunnerPage() {
     [answers, nome, questions, remaining],
   );
 
+  // Count down from a fixed end time: browsers throttle timers in background
+  // tabs, so counting ticks would let the exam clock fall behind real time.
   useEffect(() => {
     if (submitted || questions.length === 0) return;
-    const id = setInterval(() => {
-      setRemaining((s) => {
-        if (s <= 1) {
-          clearInterval(id);
-          return 0;
-        }
-        return s - 1;
-      });
-    }, 1000);
-    return () => clearInterval(id);
+    const endAt = Date.now() + remaining * 1000;
+    const tick = () => setRemaining(Math.max(0, Math.round((endAt - Date.now()) / 1000)));
+    const id = setInterval(tick, 1000);
+    document.addEventListener("visibilitychange", tick);
+    return () => {
+      clearInterval(id);
+      document.removeEventListener("visibilitychange", tick);
+    };
+    // Only restart when the exam starts or ends; `remaining` seeds the end time once.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [submitted, questions.length]);
 
   useEffect(() => {

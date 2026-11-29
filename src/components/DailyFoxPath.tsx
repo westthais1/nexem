@@ -8,6 +8,7 @@ import foxAsset from "@/assets/daily/fox.png.asset.json";
 import { supabase } from "@/integrations/supabase/client";
 import { BOXES_PER_LEVEL, PATH_LEVELS, PATH_TOTAL, levelOf } from "@/lib/daily-path";
 import { cn } from "@/lib/utils";
+import { spDayKey } from "@/lib/xp";
 import { LevelUpCelebration } from "@/components/LevelUpCelebration";
 
 export const PATH_QUERY_KEY = ["daily_path_progress"];
@@ -33,7 +34,7 @@ export function DailyFoxPath({ className }: { className?: string }) {
   const navigate = useNavigate();
   const { data } = useQuery({ queryKey: PATH_QUERY_KEY, queryFn: fetchPath, staleTime: 30_000 });
   const box = data?.box ?? 0;
-  const today = new Date().toISOString().slice(0, 10);
+  const today = spDayKey();
   const pulouHoje = data?.lastDay === today && (data?.lastJump ?? 0) > 0;
   const nivel = levelOf(box);
   const base = nivel * BOXES_PER_LEVEL;

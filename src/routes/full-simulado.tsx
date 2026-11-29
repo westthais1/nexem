@@ -195,8 +195,13 @@ function ProvaCompletaPage() {
 
   useEffect(() => {
     if (!hydrated) return;
-    if (session) localStorage.setItem(STORAGE_KEY, JSON.stringify(session));
-    else localStorage.removeItem(STORAGE_KEY);
+    // Storage can be full or blocked (private mode); the exam must keep working.
+    try {
+      if (session) localStorage.setItem(STORAGE_KEY, JSON.stringify(session));
+      else localStorage.removeItem(STORAGE_KEY);
+    } catch (e) {
+      console.warn("[Prova Completa] Não foi possível salvar o progresso localmente", e);
+    }
   }, [session, hydrated]);
 
   const activeDay1 = session && session.day === 1 && !session.submittedAt;
@@ -397,7 +402,7 @@ function ExamRoom({
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 md:px-8">
           <div>
             <p className="text-sm font-semibold text-foreground">{cfg.title}</p>
-            <p className="text-xs text-muted-foreground">{respondidas}/90 marcadas</p>
+            <p className="text-xs text-muted-foreground">{respondidas}/{session.questions.length} marcadas</p>
           </div>
           {!submitted ? (
             <div className="flex items-center gap-3">
