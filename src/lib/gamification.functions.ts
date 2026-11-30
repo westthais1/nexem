@@ -32,6 +32,9 @@ export const getGameState = createServerFn({ method: 'POST' }).middleware([requi
   return { day, run: run.data ? runDto(run.data) : null, achievements: medals.data ?? [], missions: missions.data ?? [], weeklyXp: (events.data ?? []).reduce((sum,e) => sum+e.xp,0), weeklyGoal: xp.data?.weekly_goal ?? 200, shields: xp.data?.streak_shields ?? 0, shieldDay: xp.data?.shield_day ?? null, history: (days.data ?? []).map(d => d.day) };
 });
 
+/** Quantos desafios recentes entram no perfil do aluno. */
+const PROFILE_RUNS = 60;
+
 export const startDailyChallenge = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).handler(async ({ context }): Promise<GameRun> => {
   const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
   const { data: existing, error } = await supabaseAdmin.from('daily_challenge_runs').select('*').eq('user_id',context.userId).eq('day',gameDay()).maybeSingle();
@@ -52,7 +55,11 @@ export const startDailyChallenge = createServerFn({ method: 'POST' }).middleware
   if (attemptError) throw new Error('Não foi possível carregar seu histórico.');
   const { buildDailySetFromDb, diffOf } = await import('./daily-challenge');
   const { trackOf, averageTheta } = await import('./progress');
-  const questions = await buildDailySetFromDb(tracks,(attempts ?? []).map(a => a.question_id));
+  // Perfil dos últimos desafios: 2 questões do dia reforçam as matérias em que o aluno mais precisa treinar.
+  const { buildLearningProfile, profileRunsFromRows } = await import('./learning-profile');
+  const { data: pastRuns } = await supabaseAdmin.from('daily_challenge_runs').select('day,questions,answers').eq('user_id',context.userId).order('day',{ascending:false}).limit(PROFILE_RUNS);
+  const focus = buildLearningProfile(profileRunsFromRows(pastRuns ?? [])).foco;
+  const questions = await buildDailySetFromDb(tracks,(attempts ?? []).map(a => a.question_id),focus);
   if (questions.length !== 10) throw new Error('Ainda não há 10 questões disponíveis para seu desafio. Tente novamente mais tarde.');
   const trusted = questions.map(q => ({ ...q,resposta_correta:q.resposta_correta?.trim().toUpperCase(), dificuldade:diffOf(q,averageTheta(tracks)),track:trackOf(q.area_conhecimento) }));
   if (trusted.some(q => !['A','B','C','D','E'].includes(q.resposta_correta))) throw new Error('Há uma questão sem gabarito disponível. Tente novamente.');

@@ -23,6 +23,7 @@ import { pickWeakest } from '@/lib/next-steps';
 import { EstimatedProficiency } from '@/components/EstimatedProficiency';
 import { StreakFlame } from '@/components/StreakFlame';
 import { ChallengeNex } from '@/components/NexMascot';
+import { LEARNING_PROFILE_KEY, LearningProfileSummary } from '@/components/LearningProfileCard';
 
 export const Route = createFileRoute('/desafio')({
   head: () => ({ meta: [
@@ -65,7 +66,7 @@ function DesafioPage() {
   const result=useMemo(() => run ? gradeDaily(run.answers,averageTheta(run.thetas)) : null,[run]);
   const steps=useMemo(() => run ? nextSteps(run) : null,[run]);
   async function refresh() {
-    await Promise.all([syncXpFromAccount(true),client.invalidateQueries({queryKey:GAME_QUERY_KEY}),client.invalidateQueries({queryKey:PATH_QUERY_KEY}),client.invalidateQueries({queryKey:['dashboard-data']}),client.invalidateQueries({queryKey:['student-stats']}),client.invalidateQueries({queryKey:['tri-estimate']}),client.invalidateQueries({queryKey:['nexem_user_progress']})]);
+    await Promise.all([syncXpFromAccount(true),client.invalidateQueries({queryKey:GAME_QUERY_KEY}),client.invalidateQueries({queryKey:PATH_QUERY_KEY}),client.invalidateQueries({queryKey:['dashboard-data']}),client.invalidateQueries({queryKey:LEARNING_PROFILE_KEY}),client.invalidateQueries({queryKey:['student-stats']}),client.invalidateQueries({queryKey:['tri-estimate']}),client.invalidateQueries({queryKey:['nexem_user_progress']})]);
   }
   async function begin() {
     if (busy) return; setBusy(true);setError('');
@@ -109,6 +110,7 @@ function DesafioPage() {
       <div className="text-center"><div className="flex justify-center gap-2" aria-label={`${run.stars} de 3 estrelas`}>{[1,2,3].map(s => <Star key={s} className={`h-10 w-10 ${s<=run.stars ? 'fill-highlight text-highlight-foreground' : 'text-border'}`}/>)}</div><h2 className="mt-3 text-2xl font-semibold">Jornada concluída!</h2><p className="mt-2 text-sm text-muted-foreground">{result.acertos}/10 acertos · {result.precisaMelhorar ? 'Tem que melhorar um pouquinho. Um passo de cada vez!' : 'Ótimo desempenho!'}</p></div>
       <div className="grid gap-4 sm:grid-cols-[1fr_2fr]"><ChestReward xp={run.chestXp}/><div><h3 className="text-lg font-semibold">XP da jornada · <CountUp value={run.baseXp+run.comboXp+run.chestXp+run.missionXp}/></h3><dl className="mt-3 space-y-2 text-sm">{[['Conclusão e desempenho',run.baseXp],['Combos (máximo 15)',run.comboXp],['Baú diário',run.chestXp],['Missões concluídas',game.data?.run?.missionXp ?? run.missionXp]].map(([label,value],row) => <div key={String(label)} className={`journey-row journey-row-${row} flex justify-between border-b border-border py-1`}><dt>{label}</dt><dd className="rounded bg-highlight/20 px-2 font-semibold text-foreground">+{value} XP</dd></div>)}</dl><p className="mt-2 text-xs text-muted-foreground">Medalhas novas acrescentam +20 XP cada ao total da sua conta.</p></div></div>
       {(result.possivelChute || result.padraoInconsistente) && <p className="rounded-lg border border-border p-4 text-sm text-muted-foreground">Há indícios de dúvidas ou possíveis chutes, mas só pelas respostas não dá para confirmar. Revise o raciocínio dos erros.</p>}
+      <LearningProfileSummary/>
       <DailyMissions/>
       {steps && <section className="border-t border-border pt-5"><h3 className="text-lg font-semibold">Revisar erros</h3>{!steps.missed.length ? <p className="mt-2 text-sm text-muted-foreground">Você acertou todas! Continue treinando para consolidar.</p> : <ul className="mt-3 space-y-3">{steps.missed.map(q => <li key={q.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border p-3"><p className="min-w-0 flex-1 text-sm">{q.materia ?? q.area_conhecimento} · {q.enunciado.slice(0,90)}…</p><div className="flex gap-2"><Button variant="outline" size="sm" onClick={() => openTutor(q)}><Sparkles/>Revisar no Tutor</Button><Button asChild variant="ghost" size="sm"><Link to="/raio-x" search={{subject:subjectOf(q.materia,q.area_conhecimento)?.slug}}>Raio-X do assunto</Link></Button></div></li>)}</ul>}<div className="mt-5 flex flex-wrap gap-3">{steps.weakest && <Button asChild><Link to="/simulado" search={{subject:steps.weakest.slug}}>Treinar {steps.weakest.label}</Link></Button>}<Button asChild variant="outline"><Link to="/estatisticas">Ver minhas estatísticas</Link></Button><Button asChild variant="ghost"><Link to="/">Voltar à dashboard</Link></Button></div></section>}
       {reviewQ && <TutorChat key={`review-${reviewQ.id}`} open={tutorOpen} onOpenChange={setTutorOpen} question={reviewQ.enunciado} options={LETTERS.map(l => `${l}) ${optionText(reviewQ,l)}`)} area={reviewQ.area_conhecimento ?? 'ENEM'} explicacao={reviewQ.explicacao} hintToken={hintToken} review={{day:run.day,questionId:String(reviewQ.id)}}/>}

@@ -4,6 +4,7 @@
  */
 
 import { questionsSupabase } from "@/lib/external-supabase";
+import { SUBJECTS, subjectOf } from "@/lib/mastery";
 import {
   TRACKS,
   clampTheta as clampTrack,
@@ -400,6 +401,7 @@ export function buildDailySetFromPool(
   tracks: Tracks,
   answeredIds: string[],
   random: () => number = Math.random,
+  focus: string[] = [],
 ): DailyQuestion[] {
   const validas = pool.filter(hasAnswerKey);
   const respondidas = new Set(answeredIds.map(String));
@@ -410,6 +412,7 @@ export function buildDailySetFromPool(
     const track = SLOT_TRACKS[i] ?? null;
     const alvo = slotTarget(i, tracks, track);
     const q =
+      pickFocused(validas, focus[FOCUS_SLOTS.indexOf(i)], tracks, i, respondidas, hoje, random) ??
       pickFromPool(validas, alvo, new Set([...respondidas, ...hoje]), track, random) ??
       pickFromPool(validas, alvo, hoje, track, random);
     if (!q) continue;
@@ -420,13 +423,38 @@ export function buildDailySetFromPool(
   return escolhidas;
 }
 
+/** Slots do bloco "Seu nível" que reforçam as matérias do perfil do aluno. */
+export const FOCUS_SLOTS = [6, 7];
+
+/** Questão da matéria em foco, no nível do aluno naquela área (inédita se possível). */
+function pickFocused(
+  pool: DailyQuestion[],
+  slug: string | undefined,
+  tracks: Tracks,
+  index: number,
+  respondidas: Set<string>,
+  hoje: Set<string>,
+  random: () => number,
+): DailyQuestion | null {
+  if (!slug) return null;
+  const track = SUBJECTS.find((s) => s.slug === slug)?.track;
+  if (!track) return null;
+  const daMateria = pool.filter((q) => subjectOf(q.materia, q.area_conhecimento)?.slug === slug);
+  const alvo = slotTarget(index, tracks, track);
+  return (
+    pickFromPool(daMateria, alvo, new Set([...respondidas, ...hoje]), track, random) ??
+    pickFromPool(daMateria, alvo, hoje, track, random)
+  );
+}
+
 /** Lê o banco de questões (tabela enem_provas) uma vez e monta o desafio. */
 export async function buildDailySetFromDb(
   tracks: Tracks,
   answeredIds: string[],
+  focus: string[] = [],
 ): Promise<DailyQuestion[]> {
   const pool = await fetchDailyPool();
-  return buildDailySetFromPool(pool, tracks, answeredIds);
+  return buildDailySetFromPool(pool, tracks, answeredIds, Math.random, focus);
 }
 
 /** Precisão das últimas 5 respostas (janela móvel). */

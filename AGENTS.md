@@ -36,3 +36,4 @@
 - Reuse NexMascot's asset/mood API and shared streak/mission presentation; animate only confirmed values, keeping the question/path fox and activity rules intact.
 - Keep SidebarAccount presentational; the root supplies account identity, shared streak and existing plan/profile/logout actions so sidebar polish cannot change account rules.
 - Keep app progress outside workspace scrolling; public pages retain document scrolling so progress stays visible without changing landing motion.
+- The student learning profile (strengths, what to train, per-subject and per-difficulty accuracy) is computed by the pure src/lib/learning-profile.ts from server-graded daily_challenge_runs only; it never stores its own copy, and the daily challenge uses its `foco` subjects for FOCUS_SLOTS without changing the reward rules.

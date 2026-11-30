@@ -42,3 +42,22 @@ describe("desafio diário montado do banco", () => {
     expect(new Set(set.map((q) => q.id)).size).toBe(10);
   });
 });
+
+const { subjectOf } = await import("./mastery");
+const build = buildDailySetFromPool;
+
+describe("desafio personalizado pelo perfil", () => {
+  const mix = [
+    ...pool,
+    ...Array.from({ length: 12 }, (_, i) => ({ id: 1000 + i, area_conhecimento: "Ciências da Natureza e suas Tecnologias", materia: "Química", dificuldade: 40 + i * 3, resposta_correta: "A" })),
+  ];
+  test("as questões de foco saem da matéria pedida", () => {
+    const set = build(mix, tracks, [], random, ["quimica"]);
+    expect(set).toHaveLength(10);
+    expect(subjectOf(set[6].materia, set[6].area_conhecimento)?.slug).toBe("quimica");
+    expect(new Set(set.map((q) => q.id)).size).toBe(10);
+  });
+  test("foco inexistente no banco não quebra o desafio", () => {
+    expect(build(pool, tracks, [], random, ["filosofia", "quimica"])).toHaveLength(10);
+  });
+});
