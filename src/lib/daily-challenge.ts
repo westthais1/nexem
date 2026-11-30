@@ -321,84 +321,45 @@ export async function recordAnsweredQuestion(
  * Seleção progressiva com faixas de dificuldade garantidas
  * ------------------------------------------------------------------ */
 
-const TRACK_PATTERN: Record<TrackKey, string> = {
-  matematica: "%Matem%",
-  linguagens: "%Linguagens%",
-  humanas: "%Humanas%",
-  natureza: "%Natureza%",
-};
-
 const MIN_BRACKET_ROWS = 3;
 
-function idList(ids: Iterable<string>): string {
-  const arr = [...ids].map((v) => Number(v)).filter((n) => Number.isFinite(n));
-  return `(${arr.join(",")})`;
+function inBracket(q: DailyQuestion, target: number, width: number): boolean {
+  const d = diffOf(q, target);
+  return d >= clampTheta(target - width) && d <= clampTheta(target + width);
 }
 
-/** Busca dentro de uma faixa fechada de dificuldade, excluindo o que já foi visto. */
-async function queryBracket(
-  target: number,
-  width: number,
-  excluded: Set<string>,
-  track: TrackKey | null,
-): Promise<DailyQuestion[]> {
-  let q = questionsSupabase
-    .from("enem_provas")
-    .select(COLUMNS)
-    .eq("nome_prova", BANCO_GERAL)
-    .gte("dificuldade", clampTheta(target - width))
-    .lte("dificuldade", clampTheta(target + width));
-
-  if (track) q = q.ilike("area_conhecimento", TRACK_PATTERN[track]);
-  if (excluded.size > 0) q = q.not("id", "in", idList(excluded));
-
-  const { data, error } = await q.limit(80);
-  if (error) {
-    console.error("[Desafio] Falha na busca por faixa", error.message);
-    return [];
-  }
-  return (data ?? []) as DailyQuestion[];
-}
-
-/** Sorteio global de segurança quando nem a faixa larga tem questões. */
-async function queryGlobal(excluded: Set<string>, track: TrackKey | null) {
-  let q = questionsSupabase.from("enem_provas").select(COLUMNS).eq("nome_prova", BANCO_GERAL);
-  if (track) q = q.ilike("area_conhecimento", TRACK_PATTERN[track]);
-  if (excluded.size > 0) q = q.not("id", "in", idList(excluded));
-  const { data } = await q.limit(80);
-  return (data ?? []) as DailyQuestion[];
-}
-
-function randomOf<T>(list: T[]): T | null {
+function randomOf<T>(list: T[], random: () => number = Math.random): T | null {
   if (list.length === 0) return null;
-  return list[Math.floor(Math.random() * list.length)] ?? null;
+  return list[Math.floor(random() * list.length)] ?? null;
 }
 
 /**
- * Escolhe UMA questão para o slot: faixa ±5 → se tiver menos de 3 opções,
- * abre para ±15 → só então cai no sorteio global.
+ * Escolhe UMA questão do banco para o slot: faixa ±5 → se tiver menos de 3
+ * opções, abre para ±15 → depois a mais próxima da trilha → qualquer área.
  */
-async function pickForTarget(
+export function pickFromPool(
+  pool: DailyQuestion[],
   target: number,
   excluded: Set<string>,
   track: TrackKey | null,
-): Promise<DailyQuestion | null> {
-  const estreita = await queryBracket(target, 5, excluded, track);
-  if (estreita.length >= MIN_BRACKET_ROWS) return randomOf(estreita);
-
-  const larga = await queryBracket(target, 15, excluded, track);
-  if (larga.length >= MIN_BRACKET_ROWS) return randomOf(larga);
-  if (estreita.length > 0) return randomOf(estreita);
-  if (larga.length > 0) return randomOf(larga);
-
-  const global = await queryGlobal(excluded, track);
-  if (global.length > 0) {
-    return global.reduce((melhor, q) =>
+  random: () => number = Math.random,
+): DailyQuestion | null {
+  const candidatas = pool.filter(
+    (q) => !excluded.has(String(q.id)) && (!track || trackOf(q.area_conhecimento) === track),
+  );
+  const estreita = candidatas.filter((q) => inBracket(q, target, 5));
+  if (estreita.length >= MIN_BRACKET_ROWS) return randomOf(estreita, random);
+  const larga = candidatas.filter((q) => inBracket(q, target, 15));
+  if (larga.length >= MIN_BRACKET_ROWS) return randomOf(larga, random);
+  if (estreita.length > 0) return randomOf(estreita, random);
+  if (larga.length > 0) return randomOf(larga, random);
+  if (candidatas.length > 0) {
+    return candidatas.reduce((melhor, q) =>
       Math.abs(diffOf(q, target) - target) < Math.abs(diffOf(melhor, target) - target) ? q : melhor,
     );
   }
   // Sem a trilha: tenta qualquer área.
-  if (track) return pickForTarget(target, excluded, null);
+  if (track) return pickFromPool(pool, target, excluded, null, random);
   return null;
 }
 
@@ -424,27 +385,48 @@ const SLOT_TRACKS: Array<TrackKey | null> = [
   null,
 ];
 
+/** Gabarito válido (A–E) depois de limpar espaços e quebras de linha. */
+function hasAnswerKey(q: DailyQuestion): boolean {
+  return ["A", "B", "C", "D", "E"].includes((q.resposta_correta ?? "").trim().toUpperCase());
+}
+
 /**
- * Monta as 10 questões do dia direto no banco: nenhuma questão já respondida
- * volta, e cada slot respeita a faixa de dificuldade do seu estágio.
+ * Monta as 10 questões do dia a partir do banco já carregado. Prioriza
+ * questões inéditas; só repete questões já respondidas quando as inéditas
+ * acabam, para o desafio nunca travar. Nunca repete dentro do mesmo dia.
  */
-export async function buildDailySetFromDb(
+export function buildDailySetFromPool(
+  pool: DailyQuestion[],
   tracks: Tracks,
   answeredIds: string[],
-): Promise<DailyQuestion[]> {
-  const bloqueadas = new Set(answeredIds.map(String));
+  random: () => number = Math.random,
+): DailyQuestion[] {
+  const validas = pool.filter(hasAnswerKey);
+  const respondidas = new Set(answeredIds.map(String));
+  const hoje = new Set<string>();
   const escolhidas: DailyQuestion[] = [];
 
   for (let i = 0; i < DAILY_TOTAL; i += 1) {
     const track = SLOT_TRACKS[i] ?? null;
     const alvo = slotTarget(i, tracks, track);
-    const q = await pickForTarget(alvo, bloqueadas, track);
+    const q =
+      pickFromPool(validas, alvo, new Set([...respondidas, ...hoje]), track, random) ??
+      pickFromPool(validas, alvo, hoje, track, random);
     if (!q) continue;
-    bloqueadas.add(String(q.id));
+    hoje.add(String(q.id));
     escolhidas.push(q);
   }
 
   return escolhidas;
+}
+
+/** Lê o banco de questões (tabela enem_provas) uma vez e monta o desafio. */
+export async function buildDailySetFromDb(
+  tracks: Tracks,
+  answeredIds: string[],
+): Promise<DailyQuestion[]> {
+  const pool = await fetchDailyPool();
+  return buildDailySetFromPool(pool, tracks, answeredIds);
 }
 
 /** Precisão das últimas 5 respostas (janela móvel). */
