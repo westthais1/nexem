@@ -1,35 +1,70 @@
-import { useState } from 'react';
-import { Check, Crown, ArrowRight, CircleCheck } from 'lucide-react';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
-import { Button } from '@/components/ui/button';
-import { PRO_PLANS } from '@/lib/subscription';
+import { useState } from "react";
+import { ArrowRight, FileText, Layers, MessageCircle } from "lucide-react";
+
+import { NexMascot } from "@/components/NexMascot";
+import { ProPlanPicker, type ProPlanKey } from "@/components/ProPlanPicker";
+import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { FREE_TUTOR_LIMIT } from "@/lib/subscription";
+
+const UNLOCKS = [
+  { icon: Layers, title: "Etapas de Maestria", text: "15 trilhas por matéria, 3 etapas cada, do básico ao nível de chefe." },
+  { icon: FileText, title: "Prova Completa", text: "Os dois dias do ENEM: 180 questões com cronômetro e nota pela TRI." },
+  { icon: MessageCircle, title: "Tutor Nex sem limite", text: `No grátis são ${FREE_TUTOR_LIMIT} consultas a cada 24 horas.` },
+];
 
 export function PremiumUpgradeModal({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
-  const [plan, setPlan] = useState<'monthly' | 'annual'>('annual');
+  const [plan, setPlan] = useState<ProPlanKey>("annual");
   const [notice, setNotice] = useState(false);
-  const money = (cents: number) => (cents / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-  return <Dialog open={open} onOpenChange={onOpenChange}>
-    <DialogContent className="premium-surface max-h-[90dvh] w-[calc(100%-2rem)] max-w-2xl overflow-y-auto rounded-lg border p-6 sm:p-8 data-[state=open]:slide-in-from-bottom-4">
-      <DialogHeader className="items-center text-center sm:text-center">
-        <Crown className="h-9 w-9 text-pro-highlight" />
-        <p className="text-sm font-semibold text-pro-highlight">NEXEM PRO</p>
-        <DialogTitle className="text-3xl leading-tight">Seu próximo passo começa aqui.</DialogTitle>
-        <DialogDescription className="text-pro-muted">Mais profundidade no treino. Mais apoio em cada questão.</DialogDescription>
-      </DialogHeader>
-      <ul className="grid gap-3 py-3 text-sm sm:grid-cols-2">
-        {['Todas as Etapas de Maestria', 'Prova Completa: os dois dias', 'Tutor Nex ilimitado', 'Desafio Diário sempre gratuito'].map(item => <li key={item} className="flex items-center gap-2"><Check className="h-4 w-4 text-pro-highlight" />{item}</li>)}
-      </ul>
-      <div role="radiogroup" aria-label="Plano de assinatura" className="grid gap-4 sm:grid-cols-2">
-        {(['monthly', 'annual'] as const).map(key => <Button key={key} variant="ghost" role="radio" aria-checked={plan === key} onClick={() => { setPlan(key); setNotice(false); }} className={`relative h-auto min-h-48 flex-col items-start gap-3 whitespace-normal border p-5 text-left text-pro-text hover:bg-pro-panel hover:text-pro-text ${plan === key ? 'border-pro-highlight bg-pro-panel' : 'border-pro-border bg-transparent'}`}>
-          {key === 'annual' && <span className="pro-popular absolute -top-3 left-4 rounded px-3 py-1 text-xs font-bold">Mais Popular · Economia de 50%</span>}
-          <span className="flex w-full items-center justify-between text-base font-semibold">{PRO_PLANS[key].label}{plan === key && <CircleCheck className="text-pro-highlight" />}</span>
-          <span className="text-3xl font-bold">{money(PRO_PLANS[key].monthlyCents)}<span className="text-sm font-normal text-pro-muted"> / mês</span></span>
-          <span className="text-sm leading-relaxed text-pro-muted">{key === 'monthly' ? 'Flexibilidade total, cancele quando quiser.' : `Cobrado em parcela única de ${money(PRO_PLANS.annual.billedCents)}.`}</span>
-        </Button>)}
-      </div>
-      <Button size="lg" className="pro-checkout mt-2 h-12 w-full text-base font-semibold transition-transform duration-200 active:scale-95 motion-reduce:transition-none" onClick={() => setNotice(true)}>Ativar Nexem Pro <ArrowRight /></Button>
-      {notice && <p role="status" className="rounded-md border border-pro-border bg-pro-panel p-3 text-center text-sm text-pro-muted">As assinaturas ainda não estão disponíveis para pagamento. Nenhuma cobrança foi realizada.</p>}
-      <p className="text-center text-xs text-pro-muted">Gratuito: Desafio Diário + 3 consultas ao Tutor a cada 24 horas.</p>
-    </DialogContent>
-  </Dialog>;
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="max-h-[92dvh] w-[calc(100%-2rem)] max-w-2xl gap-0 overflow-y-auto rounded-2xl border-border p-0 [&>button]:!bg-transparent [&>button]:!text-primary-foreground data-[state=open]:slide-in-from-bottom-4">
+        <DialogHeader className="relative overflow-hidden rounded-t-2xl bg-primary px-6 pt-6 pb-5 text-left text-primary-foreground sm:px-8 sm:text-left">
+          <p className="text-xs font-bold tracking-[0.14em] text-highlight uppercase">Nexem Pro</p>
+          <DialogTitle className="max-w-[22ch] pr-24 font-display text-2xl leading-tight font-bold text-primary-foreground sm:text-3xl">
+            Treine o ENEM inteiro, não só o desafio do dia.
+          </DialogTitle>
+          <DialogDescription className="max-w-[40ch] pr-24 text-primary-foreground/80">
+            Seu progresso do plano grátis continua com você.
+          </DialogDescription>
+          <NexMascot mood="celebrating" size={96} className="absolute right-4 bottom-0 sm:right-6" />
+        </DialogHeader>
+
+        <div className="space-y-5 px-6 py-6 sm:px-8">
+          <ul className="space-y-3">
+            {UNLOCKS.map(({ icon: Icon, title, text }) => (
+              <li key={title} className="flex items-start gap-3">
+                <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-fox/15 text-accent">
+                  <Icon className="h-[18px] w-[18px]" />
+                </span>
+                <span className="text-sm leading-snug">
+                  <span className="block font-semibold text-foreground">{title}</span>
+                  <span className="text-muted-foreground">{text}</span>
+                </span>
+              </li>
+            ))}
+          </ul>
+
+          <ProPlanPicker value={plan} onChange={(next) => { setPlan(next); setNotice(false); }} />
+
+          <Button
+            size="lg"
+            className="h-12 w-full text-base font-semibold transition-transform duration-150 hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.99] motion-reduce:transition-none"
+            onClick={() => setNotice(true)}
+          >
+            Assinar o {plan === "annual" ? "plano anual" : "plano mensal"} <ArrowRight />
+          </Button>
+          {notice && (
+            <p role="status" className="rounded-lg border border-border bg-muted p-3 text-center text-sm text-muted-foreground">
+              O pagamento ainda não está disponível. Nenhuma cobrança foi feita.
+            </p>
+          )}
+          <p className="text-center text-xs text-muted-foreground">
+            Continua grátis: Desafio Diário, Redação, Raio-X e Estatísticas.
+          </p>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
 }

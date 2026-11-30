@@ -67,7 +67,6 @@
   --color-pro-muted: var(--pro-muted);
   --color-pro-panel: var(--pro-panel);
   --color-pro-border: var(--pro-border);
-  --color-pro-highlight: var(--pro-highlight);
   --font-display: "Bricolage Grotesque", "Space Grotesk", sans-serif;
   --color-highlight: var(--highlight);
   --color-highlight-foreground: var(--highlight-foreground);
@@ -83,9 +82,6 @@
   --pro-muted: oklch(0.77 0.025 280);
   --pro-panel: oklch(0.26 0.032 285 / 0.8);
   --pro-border: oklch(0.6 0.07 290 / 0.45);
-  --pro-highlight: oklch(0.8 0.15 305);
-  --pro-violet: oklch(0.6 0.24 295);
-  --pro-fuchsia: oklch(0.63 0.24 330);
   --background: oklch(0.98 0.006 220);
   --foreground: oklch(0.22 0.025 245);
   --card: oklch(1 0 0);
@@ -156,19 +152,6 @@
   }
 }
 
-.premium-surface {
-  color: var(--pro-text);
-  background: linear-gradient(var(--pro-background), var(--pro-background)) padding-box, linear-gradient(135deg, var(--pro-violet), var(--pro-fuchsia)) border-box;
-  border: 1px solid transparent;
-  backdrop-filter: blur(24px);
-  box-shadow: 0 24px 100px color-mix(in oklab, var(--pro-violet) 25%, transparent);
-}
-.pro-popular, .pro-checkout {
-  background: linear-gradient(110deg, var(--pro-violet), var(--pro-fuchsia));
-  color: var(--pro-text);
-}
-.pro-checkout:hover { filter: brightness(1.12); }
-.pro-checkout { background: var(--primary); color: var(--primary-foreground); }
 
 @utility text-glow-neon {
   text-shadow: 0 0 24px color-mix(in oklab, var(--neon) 45%, transparent);
