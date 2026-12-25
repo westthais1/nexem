@@ -23,8 +23,8 @@ export function NexSays({ mood, children }: { mood: NexMood; children: React.Rea
   );
 }
 
-export function ChallengeNex({ phase }: { phase: 'ready' | 'active' | 'done' }) {
+export function ChallengeNex({ phase, answered = 0 }: { phase: 'ready' | 'active' | 'done'; answered?: number }) {
   return <NexSays mood={phase === 'done' ? 'celebrating' : phase === 'active' ? 'thinking' : 'neutral'}>
-    {phase === 'ready' ? 'O chefe de hoje tá te esperando. Bora?' : phase === 'active' ? 'Faltam poucas, segura o ritmo!' : 'Baú aberto! Volta amanhã pra manter a sequência 🔥'}
+    {phase === 'ready' ? 'O chefe de hoje tá te esperando. Bora?' : phase === 'active' ? answered < 5 ? 'Uma de cada vez. Tô aqui contigo.' : answered < 8 ? 'Metade já foi. Segura o ritmo!' : 'Agora é o chefe final. Respira e vai!' : 'Baú aberto! Volta amanhã pra manter a sequência 🔥'}
   </NexSays>;
 }

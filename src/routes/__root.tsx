@@ -1,5 +1,5 @@
 import type { ErrorComponentProps } from "@tanstack/react-router";
-import { Home, Flame, GraduationCap, ClipboardList, PenLine, FolderOpen, BarChart3, ScanSearch, UserRound } from "lucide-react";
+import { Home, Flame, NotebookPen, GraduationCap, ClipboardList, PenLine, FolderOpen, BarChart3, ScanSearch, UserRound } from "lucide-react";
 import { QueryClient, QueryClientProvider, useQueryClient } from "@tanstack/react-query";
 import {
   Outlet,
@@ -18,6 +18,8 @@ import { StatPills } from "@/components/StatPills";
 import { StudentOnboarding } from "@/components/StudentOnboarding";
 import { Button } from "@/components/ui/button";
 import { SidebarAccount } from "@/components/SidebarAccount";
+import { useMistakeCounts } from "@/hooks/use-mistakes";
+import { APP_VERSION, SITE_URL } from "@/lib/site";
 import { useXp } from "@/hooks/use-xp";
 import { ensureProfile } from "@/lib/profile";
 import { fetchStudentProfile, type StudentProfile } from "@/lib/student-profile";
@@ -92,7 +94,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
   head: () => ({
     meta: [
       { charSet: "utf-8" },
-      { name: "viewport", content: "width=device-width, initial-scale=1" },
+      { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" },
       { title: "Nexem — Seu tutor de IA para o ENEM" },
       {
         name: "description",
@@ -105,7 +107,15 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         content: "Simulados, redação inteligente e estatísticas de progresso para o ENEM com inteligência artificial.",
       },
       { property: "og:type", content: "website" },
+      { property: "og:site_name", content: "Nexem" },
+      { property: "og:locale", content: "pt_BR" },
+      { property: "og:image", content: `${SITE_URL}/og.png` },
+      { property: "og:image:width", content: "1200" },
+      { property: "og:image:height", content: "630" },
+      { property: "og:image:alt", content: "Nexem: 15 minutos por dia para o ENEM" },
       { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:image", content: `${SITE_URL}/og.png` },
+      { name: "theme-color", content: "#005b4e" },
     ],
     links: [
       {
@@ -123,6 +133,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       },
       { rel: "stylesheet", href: appCss },
       { rel: "icon", href: "/favicon.png", type: "image/png" },
+      { rel: "apple-touch-icon", href: "/icon-192.png" },
+      { rel: "manifest", href: "/manifest.webmanifest" },
     ],
   }),
   shellComponent: RootShell,
@@ -145,6 +157,7 @@ function RootShell({ children }: { children: ReactNode }) {
 const NAV_ITEMS = [
   { to: "/", label: "Início", icon: Home },
   { to: "/desafio", label: "Desafio Diário", icon: Flame },
+  { to: "/erros", label: "Caderno de Erros", icon: NotebookPen },
   { to: "/simulado", label: "Treine com Tutor Nex", icon: GraduationCap },
   { to: "/full-simulado", label: "Prova Completa", icon: ClipboardList },
   { to: "/redacao", label: "Redação Inteligente", icon: PenLine },
@@ -154,8 +167,52 @@ const NAV_ITEMS = [
   { to: "/perfil", label: "Meu perfil e cronograma", icon: UserRound },
 ] as const;
 
+/** Atalhos do celular; o menu completo continua na barra do topo. */
+const TAB_ITEMS = [
+  { to: "/", label: "Início", icon: Home },
+  { to: "/desafio", label: "Desafio", icon: Flame },
+  { to: "/erros", label: "Erros", icon: NotebookPen },
+  { to: "/redacao", label: "Redação", icon: PenLine },
+  { to: "/estatisticas", label: "Evolução", icon: BarChart3 },
+] as const;
+
+function DueBadge({ className }: { className?: string }) {
+  const due = useMistakeCounts().data?.hoje ?? 0;
+  if (!due) return null;
+  return (
+    <span className={`inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-highlight px-1.5 text-xs font-bold tabular-nums text-highlight-foreground ${className ?? ""}`}>
+      {due > 99 ? "99+" : due}
+      <span className="sr-only"> para revisar hoje</span>
+    </span>
+  );
+}
+
+function MobileTabs() {
+  return (
+    <nav aria-label="Atalhos" className="z-30 grid shrink-0 grid-cols-5 border-t border-border bg-card pb-[env(safe-area-inset-bottom)] md:hidden">
+      {TAB_ITEMS.map(({ to, label, icon: Icon }) => (
+        <Link
+          key={to}
+          to={to}
+          className="relative flex min-h-14 flex-col items-center justify-center gap-0.5 text-xs font-medium text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring aria-[current=page]:font-semibold aria-[current=page]:text-primary"
+        >
+          <Icon aria-hidden="true" className="h-5 w-5" />
+          {label}
+          {to === "/erros" && <DueBadge className="absolute left-1/2 top-1 ml-2.5 h-4 min-w-4 px-1 text-[10px]" />}
+        </Link>
+      ))}
+    </nav>
+  );
+}
+
 function Sidebar() {
   const [mobileOpen, setMobileOpen] = useState(false);
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setMobileOpen(false); };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [mobileOpen]);
 
   return (
     <>
@@ -164,6 +221,7 @@ function Sidebar() {
         <Brand />
         <button
           aria-label="Abrir menu"
+          aria-expanded={mobileOpen}
           onClick={() => setMobileOpen((v) => !v)}
           className="inline-flex h-10 w-10 items-center justify-center rounded-lg text-sidebar-foreground hover:bg-sidebar-accent"
         >
@@ -182,8 +240,8 @@ function Sidebar() {
       )}
 
       <aside
-        className={`fixed inset-y-0 left-0 z-50 flex h-dvh max-h-dvh w-72 flex-col overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden [@media(min-height:700px)]:overflow-y-visible border-r border-sidebar-border bg-sidebar transition-transform duration-300 md:h-screen md:translate-x-0 ${
-          mobileOpen ? "translate-x-0" : "-translate-x-full"
+        className={`fixed inset-y-0 left-0 z-50 flex h-dvh max-h-dvh w-72 flex-col overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden [@media(min-height:700px)]:overflow-y-visible border-r border-sidebar-border bg-sidebar transition-[transform,visibility] duration-300 md:visible md:h-screen md:translate-x-0 ${
+          mobileOpen ? "translate-x-0" : "invisible -translate-x-full"
         } md:sticky md:top-0 md:z-0`}
       >
         <div className="flex shrink-0 items-center justify-between px-5 py-4">
@@ -214,6 +272,7 @@ function Sidebar() {
               >
                 <Icon className="h-5 w-5 shrink-0 text-muted-foreground transition-colors group-hover:text-sidebar-foreground [&[data-active=true]]:text-primary" />
                 <span className="min-w-0">{item.label}</span>
+                {item.to === "/erros" && <DueBadge className="ml-auto" />}
               </Link>
             );
           })}
@@ -366,11 +425,12 @@ function RootComponent() {
       <div className={`flex flex-col bg-background md:flex-row ${isLanding ? 'min-h-screen' : 'h-dvh overflow-hidden'}`}>
         {!isLanding && <Sidebar />}
         <div className="flex w-full min-h-0 min-w-0 flex-1 flex-col md:w-auto">
-          {!isLanding && <StatPills className="relative z-30 border-b border-border bg-background px-4 py-3 sm:px-6 md:px-10" />}
+          {!isLanding && <StatPills className="relative z-30 border-b border-border bg-background px-4 py-2 sm:px-6 md:px-10 md:py-3" />}
           <div className={isLanding ? undefined : 'min-h-0 flex-1 overflow-y-auto'}>
             {pathname.startsWith('/prova') ? <PremiumGate><Outlet /></PremiumGate> : <Outlet />}
             {!isLanding && <Footer />}
           </div>
+          {!isLanding && <MobileTabs />}
         </div>
       </div>
       <XpCelebration />
@@ -390,6 +450,7 @@ function Footer() {
         />
         <p className="text-center text-xs text-muted-foreground">
           Nexem — Estudo adaptativo para o ENEM. Pratique no seu ritmo e evolua todos os dias.
+          <span className="mt-1 block">Versão {APP_VERSION}</span>
         </p>
       </div>
     </footer>

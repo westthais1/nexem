@@ -1,23 +1,22 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { DailyChallengeCard } from "@/components/DailyChallengeCard";
+import { MissionPanel } from "@/components/MissionPanel";
+import { StreakWeek, useGameState } from "@/components/GameProgress";
+import { useMistakeCounts } from "@/hooks/use-mistakes";
 import { DailyFoxPath } from "@/components/DailyFoxPath";
 import { MASTERY_QUERY_KEY, fetchMasteryProgress } from "@/lib/mastery-progress";
 import { useSubscription } from '@/hooks/use-subscription';
 import { Button } from '@/components/ui/button';
-import { Lock, CalendarDays, Flame, Sparkles, Target, PenLine, BookOpen, History, TrendingDown } from 'lucide-react';
+import { Lock, CalendarDays, NotebookPen, Target, PenLine, BookOpen, History, TrendingDown } from 'lucide-react';
 import { useServerFn } from '@tanstack/react-start';
 import { getDashboardData, type DashboardData } from '@/lib/stats.functions';
 import { planToday, weekdayNamePt } from '@/lib/next-steps';
 import { AREA_INFO } from '@/lib/stats-areas';
 import { AREA_LABELS } from '@/lib/student-onboarding';
-import { useXp } from '@/hooks/use-xp';
 import { XP_LABELS, type XpSource } from '@/lib/xp';
 import { subjectOf } from '@/lib/mastery';
 import { useEffect, useState } from 'react';
 import { supabase } from '@/integrations/supabase/client';
-import { levelTitle } from '@/lib/gamification';
-import { StreakFlame } from '@/components/StreakFlame';
 
 function useFirstName() {
   const [name, setName] = useState<string | null>(null);
@@ -61,57 +60,12 @@ function DashboardPage() {
   return (
     <main className="w-full flex-1 overflow-y-auto">
       <div className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6 sm:py-8 md:px-10 md:py-12">
-        <HeroBanner />
-        <TodayCard />
-        <DailyChallengeCard />
+        <TodaySection />
         <DailyFoxPath className="mt-8" />
         <TutorNexCard />
         <QuickActions />
       </div>
     </main>
-  );
-}
-
-function SimpleStats() {
-  const xp = useXp();
-  const items = [
-    { icon: Flame, label: `${xp.streak} ${xp.streak === 1 ? 'dia' : 'dias'}`, hint: 'Sequência' },
-    { icon: Sparkles, label: `${xp.totalXp} XP`, hint: 'XP' },
-    { icon: Target, label: `Nível ${xp.level} · ${levelTitle(xp.level)}`, hint: 'Nível' },
-  ];
-  return (
-    <div className="mt-6 flex flex-wrap gap-2">
-      {items.map(({ icon: Icon, label, hint }) => (
-        <span key={hint} aria-label={`${hint}: ${label}`} className="inline-flex items-center gap-2 rounded-full border border-border bg-background/50 px-4 py-2 text-sm font-semibold text-foreground backdrop-blur">
-          {hint === "Sequência" ? <StreakFlame days={xp.streak} className="h-4 w-4" /> : <Icon className="h-4 w-4 text-primary" aria-hidden />}
-          {label}
-        </span>
-      ))}
-    </div>
-  );
-}
-
-function HeroBanner() {
-  const firstName = useFirstName();
-  return (
-    <section className="relative overflow-hidden rounded-2xl border border-border bg-card card-glow">
-      <div className="bg-aurora absolute inset-0 opacity-70" />
-      <div className="relative px-7 py-8 md:px-12 md:py-12">
-        <span className="inline-flex items-center gap-2 rounded-full border border-border bg-background/40 px-3 py-1 text-xs font-medium text-muted-foreground backdrop-blur">
-          <span className="h-1.5 w-1.5 rounded-full bg-primary" />
-          Tutor de IA · Online agora
-        </span>
-        <h1 className="mt-5 max-w-2xl text-6xl font-semibold leading-[1.05] text-foreground md:text-8xl" style={{ fontFamily: "var(--font-display)", letterSpacing: "-0.02em" }}>
-          <span className="bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">
-            nexem
-          </span>
-        </h1>
-        <p className="mt-4 text-2xl font-semibold text-foreground md:text-3xl" style={{ fontFamily: "var(--font-display)" }}>
-          Bem-vindo{firstName ? `, ${firstName}` : ''}!
-        </p>
-        <SimpleStats />
-      </div>
-    </section>
   );
 }
 
@@ -185,44 +139,62 @@ function useDashboard() {
   return useQuery({ queryKey: ['dashboard-data'], queryFn: () => fn(), staleTime: 30_000 });
 }
 
-const btn = "inline-flex items-center justify-center gap-2 rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground transition-all hover:bg-primary/90";
 const linkCls = "mt-4 inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline";
 
-/** Card "Hoje": decisão determinística a partir do cronograma salvo no onboarding. */
-function TodayCard() {
+/** O dia do estudante: o desafio em destaque e, abaixo, a semana, o plano e os erros que voltam. */
+function TodaySection() {
+  const firstName = useFirstName();
   const { data, isLoading, isError } = useDashboard();
-  const xp = useXp();
+  const game = useGameState();
+  const mistakes = useMistakeCounts();
   const { isPremium, openUpgrade } = useSubscription();
   const weekday = weekdayNamePt();
-  const action = data ? planToday(data.schedule, weekday, data.desafioFeitoHoje) : null;
-  const day = action && 'day' in action ? action.day : null;
+  const doneToday = Boolean(game.data?.run?.completed) || Boolean(data?.desafioFeitoHoje);
+  const next = data ? planToday(data.schedule, weekday, doneToday, mistakes.data?.hoje ?? 0) : null;
+  const day = data?.schedule?.find((d) => d.day === weekday) ?? null;
+  const session = day?.sessions[0];
+  const card = "flex flex-col rounded-2xl border border-border bg-card p-6";
+  const due = mistakes.data?.hoje ?? 0;
   return (
-    <section className="mt-4 rounded-2xl border border-primary/40 bg-card p-6 card-glow md:p-8">
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <p className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-primary"><CalendarDays className="h-4 w-4" /> Hoje · {weekday}</p>
-          <h2 className="mt-2 text-xl font-semibold text-foreground md:text-2xl" style={{ fontFamily: 'var(--font-display)' }}>
-            {isLoading ? 'Montando seu plano…' : isError ? 'Não conseguimos carregar seu plano' : !data?.schedule?.length ? 'Monte seu cronograma' : day?.sessions.length ? `Foco: ${day.sessions.map((s) => AREA_LABELS[s.area]).join(' · ')}` : 'Dia livre no seu cronograma'}
-          </h2>
-          {day?.sessions[0] && <p className="mt-1 text-sm text-muted-foreground">{day.sessions[0].topic} · {day.hours}h · {day.period}</p>}
-          {data?.notaAlvo != null && <p className="mt-2 inline-flex items-center gap-1.5 text-sm text-muted-foreground"><Target className="h-4 w-4 text-accent" /> Meta: <strong className="text-foreground">{data.notaAlvo} pontos</strong></p>}
-        </div>
-        <div className="flex flex-wrap gap-2 text-xs">
-          <span className="inline-flex items-center gap-1 rounded-full border border-border bg-background/40 px-3 py-1"><StreakFlame days={xp.streak} className="h-3.5 w-3.5" /> {xp.streak} {xp.streak === 1 ? 'dia' : 'dias'}</span>
-          <span className="inline-flex items-center gap-1 rounded-full border border-border bg-background/40 px-3 py-1"><Sparkles className="h-3.5 w-3.5 text-accent" /> {xp.totalXp} XP</span>
-          <span className="rounded-full border border-border bg-background/40 px-3 py-1">Nível {xp.level} · {levelTitle(xp.level)}</span>
-        </div>
+    <>
+      <MissionPanel firstName={firstName} next={next} isPremium={isPremium} onUpgrade={openUpgrade} />
+      <StreakWeek />
+      <div className="mt-6 grid gap-4 md:grid-cols-2">
+        <section className={card}>
+          <h2 className="flex items-center gap-2 text-lg font-semibold"><CalendarDays className="h-5 w-5 text-primary" /> Plano de {weekday.toLowerCase()}</h2>
+          <p className="mt-2 text-sm text-muted-foreground">
+            {isLoading
+              ? 'Montando seu plano…'
+              : isError
+                ? 'Não conseguimos carregar seu plano agora.'
+                : !data?.schedule?.length
+                  ? 'Você ainda não tem um cronograma. Leva dois minutos para montar.'
+                  : day && session
+                    ? `${day.sessions.map((s) => AREA_LABELS[s.area]).join(' e ')}: ${session.topic}. ${day.hours}h, ${day.period.toLowerCase()}.`
+                    : 'Dia livre no seu cronograma.'}
+          </p>
+          <div className="mt-auto flex flex-wrap items-center justify-between gap-x-4">
+            <Link to="/perfil" className={linkCls}>{data?.schedule?.length ? 'Ver cronograma →' : 'Montar cronograma →'}</Link>
+            {data?.notaAlvo != null && <span className="mt-4 inline-flex items-center gap-1.5 text-sm text-muted-foreground"><Target className="h-4 w-4 text-accent" /> Meta: <strong className="text-foreground">{data.notaAlvo}</strong></span>}
+          </div>
+        </section>
+        <section className={card}>
+          <h2 className="flex items-center gap-2 text-lg font-semibold"><NotebookPen className="h-5 w-5 text-primary" /> Caderno de Erros</h2>
+          <p className="mt-2 text-sm text-muted-foreground">
+            {mistakes.isPending
+              ? 'Abrindo seu caderno…'
+              : mistakes.isError
+                ? 'Não conseguimos abrir seu caderno agora.'
+                : due > 0
+                  ? `${due === 1 ? '1 questão que você errou volta' : `${due} questões que você errou voltam`} hoje.`
+                  : mistakes.data && mistakes.data.agendadas + mistakes.data.dominadas > 0
+                    ? `Tudo em dia. ${mistakes.data.agendadas} na fila, ${mistakes.data.dominadas} ${mistakes.data.dominadas === 1 ? 'dominada' : 'dominadas'}.`
+                    : 'As questões que você errar no desafio voltam aqui para revisar.'}
+          </p>
+          <Link to="/erros" className={`${linkCls} mt-auto pt-4`}>{due > 0 ? 'Revisar agora →' : 'Abrir caderno →'}</Link>
+        </section>
       </div>
-      <div className="mt-5">
-        {action?.kind === 'perfil' && <Link to="/perfil" className={btn}>Criar meu cronograma</Link>}
-        {action?.kind === 'desafio' && <Link to="/desafio" className={btn}>Fazer o Desafio Diário</Link>}
-        {action?.kind === 'redacao' && <Link to="/redacao" className={btn}>Escrever a redação de hoje</Link>}
-        {action?.kind === 'treinar' && (isPremium
-          ? <Link to="/simulado" search={{ subject: AREA_INFO[action.area].subject }} className={btn}>Treinar {AREA_LABELS[action.area]} com Tutor Nex</Link>
-          : <Button onClick={openUpgrade}><Lock /> Treinar {AREA_LABELS[action.area]} — Nexem Pro</Button>)}
-        {action?.kind === 'livre' && <Link to="/estatisticas" className={btn}>Ver minhas estatísticas</Link>}
-      </div>
-    </section>
+    </>
   );
 }
 

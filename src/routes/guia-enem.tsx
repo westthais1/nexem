@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Clock3, GraduationCap } from "lucide-react";
 
+import { canonical } from "@/lib/site";
 import { PublicPageShell } from "@/components/PublicPageShell";
 
 export const Route = createFileRoute("/guia-enem")({
@@ -20,6 +21,7 @@ export const Route = createFileRoute("/guia-enem")({
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
+    links: canonical("/guia-enem"),
   }),
   component: GuiaEnemPage,
 });

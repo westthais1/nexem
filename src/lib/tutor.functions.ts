@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
+import { REVIEW_PREFIX } from './mistakes';
 
 const TutorInput = z.object({
   question: z.string().min(1),
@@ -35,7 +36,7 @@ export const askTutor = createServerFn({ method: "POST" })
     // Duas matérias mais fracas do próprio estudante (apenas nomes de matérias, nada pessoal).
     let fracas: string[] = [];
     try {
-      const { data: rows } = await context.supabase.from('enem_user_attempts').select('materia_questao,foi_correto').eq('user_id', context.userId).order('created_at', { ascending: false }).limit(500);
+      const { data: rows } = await context.supabase.from('enem_user_attempts').select('materia_questao,foi_correto').eq('user_id', context.userId).not('question_id', 'like', `${REVIEW_PREFIX}%`).order('created_at', { ascending: false }).limit(500);
       const { subjectOf } = await import('./mastery');
       const { pickWeakestN } = await import('./next-steps');
       const map = new Map<string, { key: string; total: number; acertos: number }>();

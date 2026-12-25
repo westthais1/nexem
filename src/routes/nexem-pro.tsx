@@ -51,6 +51,7 @@ const UNLOCKS = [
 type Cell = boolean | string;
 const COMPARE: { feature: string; free: Cell; pro: Cell }[] = [
   { feature: "Desafio Diário (10 questões por dia)", free: true, pro: true },
+  { feature: "Caderno de Erros com revisão espaçada", free: true, pro: true },
   { feature: "Redação, Raio-X e Estatísticas", free: true, pro: true },
   { feature: "Tutor Nex", free: `${FREE_TUTOR_LIMIT} a cada 24h`, pro: "Sem limite" },
   { feature: "Etapas de Maestria", free: false, pro: true },

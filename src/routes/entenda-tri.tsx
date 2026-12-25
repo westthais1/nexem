@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 
+import { canonical } from "@/lib/site";
 import { PublicPageShell } from "@/components/PublicPageShell";
 
 export const Route = createFileRoute("/entenda-tri")({
@@ -19,6 +20,7 @@ export const Route = createFileRoute("/entenda-tri")({
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
+    links: canonical("/entenda-tri"),
   }),
   component: EntendaTriPage,
 });

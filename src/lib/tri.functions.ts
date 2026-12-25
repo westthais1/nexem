@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { REVIEW_PREFIX } from "./mistakes";
 
 type Attempt = {
   question_id: string;
@@ -85,6 +86,7 @@ export const getTriEstimate = createServerFn({ method: "GET" })
     .from("enem_user_attempts")
     .select("question_id,dificuldade_questao,materia_questao,foi_correto,created_at")
     .eq("user_id", context.userId)
+    .not("question_id", "like", `${REVIEW_PREFIX}%`)
     .order("created_at", { ascending: true });
 
   if (error) throw new Error(`Erro ao ler o histórico de tentativas: ${error.message}`);

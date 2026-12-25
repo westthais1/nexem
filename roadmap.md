@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Versão 1.0: Caderno de Erros, painel centrado nos 15 minutos, atalhos no celular, teclado, compartilhamento, prévia de links e correção do modelo da Redação. 106 testes, tipos e build passaram; jornada completa verificada no computador e no celular com backend local simulado e dados fictícios. Conta real e correção real de redação não exercitadas.
+
 - [x] Combinar teal com laranja da raposa nos detalhes e fundos suaves; preservar botões e navegação teal e recompensas âmbar, sem alterar dados.
 
 - [x] Polish UI only: reward-only amber, filled active streak flames, display headings, original Nex SVG with four moods/three challenge bubbles, confirmed mission feedback and hover-only challenge start. 84 tests, automatic build and isolated desktop/mobile/reduced-motion checks passed; no data logic changed or account writes, signed-in flow not exercised.

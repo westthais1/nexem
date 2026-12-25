@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as DesafioRouteImport } from './routes/desafio'
 import { Route as EntendaTriRouteImport } from './routes/entenda-tri'
+import { Route as ErrosRouteImport } from './routes/erros'
 import { Route as EstatisticasRouteImport } from './routes/estatisticas'
 import { Route as FullSimuladoRouteImport } from './routes/full-simulado'
 import { Route as GuiaEnemRouteImport } from './routes/guia-enem'
@@ -39,6 +40,11 @@ const DesafioRoute = DesafioRouteImport.update({
 const EntendaTriRoute = EntendaTriRouteImport.update({
   id: '/entenda-tri',
   path: '/entenda-tri',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ErrosRoute = ErrosRouteImport.update({
+  id: '/erros',
+  path: '/erros',
   getParentRoute: () => rootRouteImport,
 } as any)
 const EstatisticasRoute = EstatisticasRouteImport.update({
@@ -111,6 +117,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/desafio': typeof DesafioRoute
   '/entenda-tri': typeof EntendaTriRoute
+  '/erros': typeof ErrosRoute
   '/estatisticas': typeof EstatisticasRoute
   '/full-simulado': typeof FullSimuladoRoute
   '/guia-enem': typeof GuiaEnemRoute
@@ -129,6 +136,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/desafio': typeof DesafioRoute
   '/entenda-tri': typeof EntendaTriRoute
+  '/erros': typeof ErrosRoute
   '/estatisticas': typeof EstatisticasRoute
   '/full-simulado': typeof FullSimuladoRoute
   '/guia-enem': typeof GuiaEnemRoute
@@ -148,6 +156,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/desafio': typeof DesafioRoute
   '/entenda-tri': typeof EntendaTriRoute
+  '/erros': typeof ErrosRoute
   '/estatisticas': typeof EstatisticasRoute
   '/full-simulado': typeof FullSimuladoRoute
   '/guia-enem': typeof GuiaEnemRoute
@@ -168,6 +177,7 @@ export interface FileRouteTypes {
     | '/'
     | '/desafio'
     | '/entenda-tri'
+    | '/erros'
     | '/estatisticas'
     | '/full-simulado'
     | '/guia-enem'
@@ -186,6 +196,7 @@ export interface FileRouteTypes {
     | '/'
     | '/desafio'
     | '/entenda-tri'
+    | '/erros'
     | '/estatisticas'
     | '/full-simulado'
     | '/guia-enem'
@@ -204,6 +215,7 @@ export interface FileRouteTypes {
     | '/'
     | '/desafio'
     | '/entenda-tri'
+    | '/erros'
     | '/estatisticas'
     | '/full-simulado'
     | '/guia-enem'
@@ -223,6 +235,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   DesafioRoute: typeof DesafioRoute
   EntendaTriRoute: typeof EntendaTriRoute
+  ErrosRoute: typeof ErrosRoute
   EstatisticasRoute: typeof EstatisticasRoute
   FullSimuladoRoute: typeof FullSimuladoRoute
   GuiaEnemRoute: typeof GuiaEnemRoute
@@ -259,6 +272,13 @@ declare module '@tanstack/react-router' {
       path: '/entenda-tri'
       fullPath: '/entenda-tri'
       preLoaderRoute: typeof EntendaTriRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/erros': {
+      id: '/erros'
+      path: '/erros'
+      fullPath: '/erros'
+      preLoaderRoute: typeof ErrosRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/estatisticas': {
@@ -359,6 +379,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   DesafioRoute: DesafioRoute,
   EntendaTriRoute: EntendaTriRoute,
+  ErrosRoute: ErrosRoute,
   EstatisticasRoute: EstatisticasRoute,
   FullSimuladoRoute: FullSimuladoRoute,
   GuiaEnemRoute: GuiaEnemRoute,

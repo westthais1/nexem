@@ -18,6 +18,7 @@ import {
 import { motion } from "motion/react";
 import { useEffect, useRef, useState, type ComponentType, type MouseEvent } from "react";
 
+import { canonical } from "@/lib/site";
 import { AuthModal } from "@/components/AuthModal";
 import { ParallaxImage } from "@/components/ParallaxImage";
 import { Reveal, RevealItem, RevealStagger, RevealStepIcon, useRevealMotion } from "@/components/Reveal";
@@ -59,6 +60,7 @@ export const Route = createFileRoute("/landing")({
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
+    links: canonical("/landing"),
   }),
   component: LandingPage,
 });
@@ -319,7 +321,7 @@ function LandingPage() {
       <div className="mt-10 bg-background py-4" aria-hidden="true">
         <VelocityMarquee>
           <div className="flex items-center gap-10 text-xs font-bold uppercase tracking-[0.2em] text-muted-foreground">
-            {["15 minutos por dia", "Desafio Diário", "Tutor Nex", "Etapas de Maestria", "Simulado Completo", "Redação Inteligente", "Estatísticas TRI"].map((item) => (
+            {["15 minutos por dia", "Desafio Diário", "Caderno de Erros", "Tutor Nex", "Etapas de Maestria", "Simulado Completo", "Redação Inteligente", "Estatísticas TRI"].map((item) => (
               <span key={item} className="inline-flex items-center gap-10">
                 {item} <Sparkles className="h-3.5 w-3.5 text-primary" />
               </span>

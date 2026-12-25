@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { REVIEW_PREFIX } from "./mistakes";
 import { areaOfMateria, type AreaKey } from "./stats-areas";
 
 export type AreaStat = { key: AreaKey; total: number; acertos: number; pct: number | null };
@@ -27,7 +28,7 @@ export const getStudentStats = createServerFn({ method: "GET" })
   .handler(async ({ context }): Promise<StudentStats> => {
     const { supabase, userId } = context;
     const [attempts, essays, exams, days, sp, prof, xpRow] = await Promise.all([
-      supabase.from("enem_user_attempts").select("materia_questao,foi_correto,created_at").eq("user_id", userId),
+      supabase.from("enem_user_attempts").select("materia_questao,foi_correto,created_at").eq("user_id", userId).not("question_id", "like", `${REVIEW_PREFIX}%`),
       supabase.from("enem_essays").select("nota_total,c1,c2,c3,c4,c5,created_at").eq("user_id", userId).order("created_at", { ascending: true }),
       supabase.from("enem_exam_attempts").select("nome_prova,nota,acertos,total_questoes,created_at,por_area").eq("user_id", userId).order("created_at", { ascending: false }),
       supabase.from("study_activity_days").select("day").eq("user_id", userId),
@@ -114,7 +115,7 @@ export const getDashboardData = createServerFn({ method: "GET" })
       supabase.from("profiles").select("target_score").eq("id", userId).maybeSingle(),
       supabase.from("student_activity_events").select("kind,label,subject,created_at").eq("user_id", userId).order("created_at", { ascending: false }).limit(1),
       supabase.from("student_activity_events").select("created_at").eq("user_id", userId).eq("kind", "desafioDiario").order("created_at", { ascending: false }).limit(1),
-      supabase.from("enem_user_attempts").select("materia_questao,foi_correto").eq("user_id", userId).order("created_at", { ascending: false }).limit(1000),
+      supabase.from("enem_user_attempts").select("materia_questao,foi_correto").eq("user_id", userId).not("question_id", "like", `${REVIEW_PREFIX}%`).order("created_at", { ascending: false }).limit(1000),
       supabase.from("enem_essays").select("id,tema,nota_total,created_at").eq("user_id", userId).order("created_at", { ascending: false }).limit(1),
       supabase.from("study_materials").select("id,title,created_at").eq("user_id", userId).order("created_at", { ascending: false }).limit(1),
     ]);

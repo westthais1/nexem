@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 
+import { canonical } from "@/lib/site";
 import { PublicPageShell } from "@/components/PublicPageShell";
 import {
   Accordion,
@@ -25,6 +26,7 @@ export const Route = createFileRoute("/perguntas-frequentes")({
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
+    links: canonical("/perguntas-frequentes"),
   }),
   component: PerguntasFrequentesPage,
 });
@@ -32,11 +34,15 @@ export const Route = createFileRoute("/perguntas-frequentes")({
 const FAQ = [
   {
     q: "Como o Nexem seleciona as questões?",
-    a: "Mapeamos os padrões neurais da prova para estruturar treinos que se adaptam exatamente à zona de desenvolvimento proximal e à carga cognitiva de cada aluno.",
+    a: "Cada desafio mistura as quatro áreas do ENEM na dificuldade em que você está hoje, com duas questões mais fáceis no começo e duas mais difíceis no fim. As matérias em que você mais erra ganham espaço extra.",
   },
   {
     q: "O que significa treino adaptativo?",
     a: "O Nexem usa seu histórico de respostas para ajustar os próximos desafios ao seu desempenho.",
+  },
+  {
+    q: "O que acontece com as questões que eu erro?",
+    a: "Elas vão para o seu Caderno de Erros e voltam no dia seguinte. Cada acerto espaça a próxima volta (3 dias, depois 7) e, no terceiro acerto seguido, a questão está dominada.",
   },
   {
     q: "O Tutor Nex entrega a resposta?",
@@ -52,7 +58,7 @@ const FAQ = [
   },
   {
     q: "Como o Nexem se posiciona como um modelo de aprendizagem completo e atualizado para o ENEM?",
-    a: "Nós unimos engenharia de dados, neurociência cognitiva e inteligência artificial socrática em quatro verticais complementares. Você cria consistência diária com o Desafio de 10 Questões, aprofunda conteúdos específicos de forma cirúrgica nas Etapas de Maestria, corrige lacunas ativamente conversando com o Tutor Nex (Claude AI) e treina sua resistência mental no Simulado Completo. É um ciclo contínuo e fechado de diagnóstico, prática e evolução focado no seu 800+.",
+    a: "Nós unimos engenharia de dados, neurociência cognitiva e inteligência artificial socrática em quatro verticais complementares. Você cria consistência diária com o Desafio de 10 Questões, aprofunda conteúdos específicos de forma cirúrgica nas Etapas de Maestria, corrige lacunas ativamente conversando com o Tutor Nex e treina sua resistência mental no Simulado Completo. É um ciclo contínuo e fechado de diagnóstico, prática e evolução focado no seu 800+.",
   },
   {
     q: "O que acontece depois que eu crio minha conta?",

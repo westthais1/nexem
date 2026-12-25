@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
 const EssayInput = z
   .object({
@@ -91,6 +91,9 @@ Se houver fuga total ao tema (ou outro caso de nota zero), preencha "fuga_tema" 
 
 No campo "dicas", liste os mesmos 3 a 5 principais pontos a melhorar, em ordem de impacto.`;
 
+/** Modelo da correção. Ao trocar, confira o guia de migração: os parâmetros aceitos mudam entre versões. */
+const ESSAY_MODEL = "claude-sonnet-5-6";
+
 const LEVELS = [0, 40, 80, 120, 160, 200];
 
 const CorrectionSchema = z.object({
@@ -129,7 +132,6 @@ export type EssayCorrection = {
   comentario: string;
 };
 
-
 export const corrigirRedacao = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: unknown) => EssayInput.parse(input))
@@ -139,9 +141,7 @@ export const corrigirRedacao = createServerFn({ method: "POST" })
 
     // Se houver foto da folha manuscrita, gera uma URL hospedada no Supabase e
     // envia o link direto para a visão computacional do Claude.
-    let imageBlock:
-      | { type: "image"; source: { type: "url"; url: string } }
-      | null = null;
+    let imageBlock: { type: "image"; source: { type: "url"; url: string } } | null = null;
     if (data.imagem_path) {
       const owner = context.userId;
       if (!owner) throw new Error("Entre na sua conta para corrigir a foto da redação.");
@@ -156,110 +156,124 @@ export const corrigirRedacao = createServerFn({ method: "POST" })
       imageBlock = { type: "image", source: { type: "url", url: signed.signedUrl } };
     }
 
-
-
-    const res = await fetch("https://api.anthropic.com/v1/messages", {
-      method: "POST",
-      headers: {
-        "content-type": "application/json",
-        "x-api-key": apiKey,
-        "anthropic-version": "2023-06-01",
-      },
-      body: JSON.stringify({
-        model: "claude-sonnet-4-5-20250929",
-        max_tokens: 8000,
-        system: SYSTEM_PROMPT,
-        tool_choice: { type: "tool", name: "registrar_correcao" },
-        tools: [
-          {
-            name: "registrar_correcao",
-            description: "Registra a correção da redação do ENEM.",
-            input_schema: {
-              type: "object",
-              properties: {
-                c1: { type: "integer", description: "Nota da Competência 1 (0 a 200)" },
-                c2: { type: "integer", description: "Nota da Competência 2 (0 a 200)" },
-                c3: { type: "integer", description: "Nota da Competência 3 (0 a 200)" },
-                c4: { type: "integer", description: "Nota da Competência 4 (0 a 200)" },
-                c5: { type: "integer", description: "Nota da Competência 5 (0 a 200)" },
-                nota_total: { type: "integer", description: "Soma das 5 competências (0 a 1000)" },
-                dicas: {
-                  type: "array",
-                  items: { type: "string" },
-                  description: "3 a 5 principais pontos a melhorar, em ordem de impacto, em português",
-                },
-                transcricao: {
-                  type: "string",
-                  description:
-                    "Transcrição completa e fiel do texto manuscrito lido na imagem, para o aluno conferir",
-                },
-                fuga_tema: {
-                  type: "boolean",
-                  description: "true se houver fuga total ao tema ou outro caso de nota zero",
-                },
-                motivo_zero: {
-                  type: "string",
-                  description: "Explicação do motivo da nota zero (vazio se não houver)",
-                },
-                comentario: {
-                  type: "string",
-                  description: "Avaliação completa e rigorosa no formato exigido (Verificação inicial, Competências 1-5, Nota final, Principais pontos a melhorar)",
-                },
-              },
-              required: [
-                "c1",
-                "c2",
-                "c3",
-                "c4",
-                "c5",
-                "nota_total",
-                "dicas",
-                "transcricao",
-                "comentario",
-                "fuga_tema",
-              ],
-
+    const tools = [
+      {
+        name: "registrar_correcao",
+        description: "Registra a correção da redação do ENEM.",
+        strict: true,
+        input_schema: {
+          type: "object",
+          additionalProperties: false,
+          properties: {
+            c1: { type: "integer", description: "Nota da Competência 1 (0 a 200)" },
+            c2: { type: "integer", description: "Nota da Competência 2 (0 a 200)" },
+            c3: { type: "integer", description: "Nota da Competência 3 (0 a 200)" },
+            c4: { type: "integer", description: "Nota da Competência 4 (0 a 200)" },
+            c5: { type: "integer", description: "Nota da Competência 5 (0 a 200)" },
+            nota_total: { type: "integer", description: "Soma das 5 competências (0 a 1000)" },
+            dicas: {
+              type: "array",
+              items: { type: "string" },
+              description: "3 a 5 principais pontos a melhorar, em ordem de impacto, em português",
+            },
+            transcricao: {
+              type: "string",
+              description:
+                "Transcrição completa e fiel do texto manuscrito lido na imagem, para o aluno conferir",
+            },
+            fuga_tema: {
+              type: "boolean",
+              description: "true se houver fuga total ao tema ou outro caso de nota zero",
+            },
+            motivo_zero: {
+              type: "string",
+              description: "Explicação do motivo da nota zero (vazio se não houver)",
+            },
+            comentario: {
+              type: "string",
+              description:
+                "Avaliação completa e rigorosa no formato exigido (Verificação inicial, Competências 1-5, Nota final, Principais pontos a melhorar)",
             },
           },
-        ],
-        messages: [
-          {
-            role: "user",
-            content: imageBlock
-              ? [
-                  imageBlock,
-                  {
-                    type: "text",
-                    text: `<tema>${data.tema}</tema>\n\nA imagem acima é a foto da folha de redação manuscrita do estudante (conteúdo de <redacao>). Transcreva o texto fielmente e avalie.${
-                      data.texto.trim() ? `\n\nObservações do estudante:\n${data.texto.trim()}` : ""
-                    }`,
-                  },
-                ]
-              : `<tema>${data.tema}</tema>\n\n<redacao>\n${data.texto}\n</redacao>`,
-          },
-        ],
-      }),
-    });
+          required: [
+            "c1",
+            "c2",
+            "c3",
+            "c4",
+            "c5",
+            "nota_total",
+            "dicas",
+            "transcricao",
+            "comentario",
+            "fuga_tema",
+            "motivo_zero",
+          ],
+        },
+      },
+    ];
+    const messages = [
+      {
+        role: "user",
+        content: imageBlock
+          ? [
+              imageBlock,
+              {
+                type: "text",
+                text: `<tema>${data.tema}</tema>\n\nA imagem acima é a foto da folha de redação manuscrita do estudante (conteúdo de <redacao>). Transcreva o texto fielmente e avalie.${
+                  data.texto.trim() ? `\n\nObservações do estudante:\n${data.texto.trim()}` : ""
+                }`,
+              },
+            ]
+          : `<tema>${data.tema}</tema>\n\n<redacao>\n${data.texto}\n</redacao>`,
+      },
+    ];
 
-    if (!res.ok) {
-      const text = await res.text();
-      if (res.status === 429) throw new Error("Muitas correções seguidas. Aguarde alguns segundos e tente novamente.");
-      if (res.status === 401) throw new Error("Chave da Anthropic inválida.");
-      if (text.includes("credit balance is too low"))
-        throw new Error(
-          "A conta da Anthropic está sem créditos. Adicione créditos em Plans & Billing para liberar a correção.",
-        );
-      throw new Error(`Falha ao corrigir a redação (${res.status}): ${text.slice(0, 200)}`);
+    // O modelo não aceita forçar a ferramenta (tool_choice "tool"): pedimos no texto e,
+    // se ele responder sem registrar a correção, tentamos mais uma vez.
+    let input: unknown = null;
+    for (let attempt = 0; attempt < 2 && !input; attempt += 1) {
+      const res = await fetch("https://api.anthropic.com/v1/messages", {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          "x-api-key": apiKey,
+          "anthropic-version": "2023-06-01",
+        },
+        body: JSON.stringify({
+          model: ESSAY_MODEL,
+          // O raciocínio do modelo também consome max_tokens.
+          max_tokens: 20000,
+          thinking: { type: "adaptive" },
+          output_config: { effort: "low" },
+          system: `${SYSTEM_PROMPT}\n\nVocê deve SEMPRE chamar a ferramenta registrar_correcao uma única vez. Nunca responda só com texto.`,
+          tool_choice: { type: "auto" },
+          tools,
+          messages,
+        }),
+      });
 
+      if (!res.ok) {
+        const text = await res.text();
+        console.error("[Redação] Falha do provedor", res.status, text.slice(0, 300));
+        if (res.status === 429 || res.status === 529)
+          throw new Error(
+            "Muitas correções ao mesmo tempo. Aguarde alguns segundos e tente novamente.",
+          );
+        throw new Error("A correção está indisponível agora. Tente novamente em alguns minutos.");
+      }
+
+      const json = (await res.json()) as {
+        stop_reason?: string;
+        content?: Array<{ type: string; name?: string; input?: unknown }>;
+      };
+      input =
+        json.content?.find((b) => b.type === "tool_use" && b.name === "registrar_correcao")
+          ?.input ?? null;
+      if (!input) console.error("[Redação] Resposta sem correção estruturada", json.stop_reason);
     }
+    if (!input) throw new Error("Não consegui concluir a correção. Tente enviar de novo.");
 
-    const json = (await res.json()) as {
-      content?: Array<{ type: string; name?: string; input?: unknown }>;
-    };
-    const toolUse = json.content?.find((b) => b.type === "tool_use");
-    if (!toolUse?.input) throw new Error("A IA não retornou uma correção estruturada.");
-
-    const parsed = CorrectionSchema.parse(toolUse.input);
+    const parsed = CorrectionSchema.parse(input);
     const clamp = (n: number) => {
       const v = Math.max(0, Math.min(200, n));
       return [...LEVELS].reverse().find((l) => l <= v) ?? 0;
@@ -274,36 +288,47 @@ export const corrigirRedacao = createServerFn({ method: "POST" })
       dicas: parsed.dicas.slice(0, 5),
       transcricao: parsed.transcricao ?? "",
       comentario: parsed.comentario ?? "",
-
     };
     if (parsed.fuga_tema) {
       correction.c1 = correction.c2 = correction.c3 = correction.c4 = correction.c5 = 0;
       correction.comentario = `Nota zero: ${parsed.motivo_zero || "fuga total ao tema."}\n\nA redação não foi avaliada nas competências porque, pelos critérios do INEP, a fuga total ao tema zera a nota. Avaliação estimada segundo os critérios públicos do INEP.`;
-      correction.dicas = ["Leia o tema com atenção e responda exatamente ao recorte proposto antes de escrever."];
+      correction.dicas = [
+        "Leia o tema com atenção e responda exatamente ao recorte proposto antes de escrever.",
+      ];
     }
     correction.nota_total =
       correction.c1 + correction.c2 + correction.c3 + correction.c4 + correction.c5;
 
     try {
       const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-      const {data: saved,error} = await supabaseAdmin.from("enem_essays").insert({
-        user_id: context.userId,
-        tema: data.tema,
-        texto: data.texto.trim() || correction.transcricao,
-        imagem_path: data.imagem_path ?? null,
-        c1: correction.c1,
-        c2: correction.c2,
-        c3: correction.c3,
-        c4: correction.c4,
-        c5: correction.c5,
-        nota_total: correction.nota_total,
-        feedback: correction.dicas,
-        comentario: correction.comentario,
-      }).select('id').single();
+      const { data: saved, error } = await supabaseAdmin
+        .from("enem_essays")
+        .insert({
+          user_id: context.userId,
+          tema: data.tema,
+          texto: data.texto.trim() || correction.transcricao,
+          imagem_path: data.imagem_path ?? null,
+          c1: correction.c1,
+          c2: correction.c2,
+          c3: correction.c3,
+          c4: correction.c4,
+          c5: correction.c5,
+          nota_total: correction.nota_total,
+          feedback: correction.dicas,
+          comentario: correction.comentario,
+        })
+        .select("id")
+        .single();
       if (error) throw error;
       if (saved) {
-        const {error: rewardError} = await supabaseAdmin.rpc('reward_student_once',{p_user:context.userId,p_key:`essay:${saved.id}`,p_kind:'redacao',p_xp:50,p_label:'Redação corrigida'});
-        if (rewardError) console.error('[Redação] Falha ao registrar recompensa',rewardError);
+        const { error: rewardError } = await supabaseAdmin.rpc("reward_student_once", {
+          p_user: context.userId,
+          p_key: `essay:${saved.id}`,
+          p_kind: "redacao",
+          p_xp: 50,
+          p_label: "Redação corrigida",
+        });
+        if (rewardError) console.error("[Redação] Falha ao registrar recompensa", rewardError);
       }
     } catch (err) {
       console.error("[Redação] Falha ao salvar correção:", err);
