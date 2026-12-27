@@ -1,5 +1,5 @@
 import type { ErrorComponentProps } from "@tanstack/react-router";
-import { Home, Flame, NotebookPen, GraduationCap, ClipboardList, PenLine, FolderOpen, BarChart3, ScanSearch, UserRound } from "lucide-react";
+import { Home, Flame, NotebookPen, GraduationCap, BarChart3, type LucideIcon } from "lucide-react";
 import { QueryClient, QueryClientProvider, useQueryClient } from "@tanstack/react-query";
 import {
   Outlet,
@@ -19,6 +19,7 @@ import { StudentOnboarding } from "@/components/StudentOnboarding";
 import { Button } from "@/components/ui/button";
 import { SidebarAccount } from "@/components/SidebarAccount";
 import { useMistakeCounts } from "@/hooks/use-mistakes";
+import { NAV_GROUPS, groupOfPath, type NavGroup } from "@/lib/nav";
 import { APP_VERSION, SITE_URL } from "@/lib/site";
 import { useXp } from "@/hooks/use-xp";
 import { ensureProfile } from "@/lib/profile";
@@ -154,30 +155,44 @@ function RootShell({ children }: { children: ReactNode }) {
   );
 }
 
-const NAV_ITEMS = [
-  { to: "/", label: "Início", icon: Home },
-  { to: "/desafio", label: "Desafio Diário", icon: Flame },
-  { to: "/erros", label: "Caderno de Erros", icon: NotebookPen },
-  { to: "/simulado", label: "Treine com Tutor Nex", icon: GraduationCap },
-  { to: "/full-simulado", label: "Prova Completa", icon: ClipboardList },
-  { to: "/redacao", label: "Redação Inteligente", icon: PenLine },
-  { to: "/materiais", label: "Meus Materiais", icon: FolderOpen },
-  { to: "/estatisticas", label: "Estatísticas", icon: BarChart3 },
-  { to: "/raio-x", label: "Como funciona o ENEM", icon: ScanSearch },
-  { to: "/perfil", label: "Meu perfil e cronograma", icon: UserRound },
-] as const;
+const GROUP_ICONS: Record<NavGroup["id"], LucideIcon> = {
+  inicio: Home,
+  desafio: Flame,
+  praticar: GraduationCap,
+  revisar: NotebookPen,
+  progresso: BarChart3,
+};
 
-/** Atalhos do celular; o menu completo continua na barra do topo. */
-const TAB_ITEMS = [
-  { to: "/", label: "Início", icon: Home },
-  { to: "/desafio", label: "Desafio", icon: Flame },
-  { to: "/erros", label: "Erros", icon: NotebookPen },
-  { to: "/redacao", label: "Redação", icon: PenLine },
-  { to: "/estatisticas", label: "Evolução", icon: BarChart3 },
-] as const;
+function useNavGroup() {
+  return useRouterState({ select: (s) => groupOfPath(s.location.pathname)?.id ?? null });
+}
+
+/** Páginas do grupo aberto no menu. Some quando o grupo tem uma página só. */
+function SectionTabs() {
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const group = groupOfPath(pathname);
+  if (!group || group.pages.length < 2) return null;
+  return (
+    <nav aria-label={group.label} className="border-b border-border bg-background px-4 sm:px-6 md:px-10">
+      <div className="flex gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        {group.pages.map((page) => (
+          <Link
+            key={page.to}
+            to={page.to}
+            className="flex min-h-11 shrink-0 items-center gap-2 border-b-2 border-transparent px-3 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring aria-[current=page]:border-primary aria-[current=page]:text-primary"
+          >
+            {page.label}
+            {page.to === "/erros" && <DueBadge />}
+          </Link>
+        ))}
+      </div>
+    </nav>
+  );
+}
 
 function DueBadge({ className }: { className?: string }) {
-  const due = useMistakeCounts().data?.hoje ?? 0;
+  const counts = useMistakeCounts().data;
+  const due = (counts?.hoje ?? 0) + (counts?.cartoes ?? 0);
   if (!due) return null;
   return (
     <span className={`inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-highlight px-1.5 text-xs font-bold tabular-nums text-highlight-foreground ${className ?? ""}`}>
@@ -188,25 +203,31 @@ function DueBadge({ className }: { className?: string }) {
 }
 
 function MobileTabs() {
+  const active = useNavGroup();
   return (
     <nav aria-label="Atalhos" className="z-30 grid shrink-0 grid-cols-5 border-t border-border bg-card pb-[env(safe-area-inset-bottom)] md:hidden">
-      {TAB_ITEMS.map(({ to, label, icon: Icon }) => (
-        <Link
-          key={to}
-          to={to}
-          className="relative flex min-h-14 flex-col items-center justify-center gap-0.5 text-xs font-medium text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring aria-[current=page]:font-semibold aria-[current=page]:text-primary"
-        >
-          <Icon aria-hidden="true" className="h-5 w-5" />
-          {label}
-          {to === "/erros" && <DueBadge className="absolute left-1/2 top-1 ml-2.5 h-4 min-w-4 px-1 text-[10px]" />}
-        </Link>
-      ))}
+      {NAV_GROUPS.map((group) => {
+        const Icon = GROUP_ICONS[group.id];
+        return (
+          <Link
+            key={group.id}
+            to={group.pages[0].to}
+            data-active={active === group.id}
+            className="relative flex min-h-14 flex-col items-center justify-center gap-0.5 text-xs font-medium text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring data-[active=true]:font-semibold data-[active=true]:text-primary"
+          >
+            <Icon aria-hidden="true" className="h-5 w-5" />
+            {group.short}
+            {group.id === "revisar" && <DueBadge className="absolute left-1/2 top-1 ml-2.5 h-4 min-w-4 px-1 text-[10px]" />}
+          </Link>
+        );
+      })}
     </nav>
   );
 }
 
 function Sidebar() {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const active = useNavGroup();
   useEffect(() => {
     if (!mobileOpen) return;
     const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setMobileOpen(false); };
@@ -258,21 +279,19 @@ function Sidebar() {
         </div>
 
         <nav className="flex-1 shrink-0 space-y-0.5 px-3 pb-2">
-          {NAV_ITEMS.map((item) => {
-            const Icon = item.icon;
+          {NAV_GROUPS.map((group) => {
+            const Icon = GROUP_ICONS[group.id];
             return (
               <Link
-                key={item.to}
-                to={item.to}
+                key={group.id}
+                to={group.pages[0].to}
                 onClick={() => setMobileOpen(false)}
-                className="group flex min-w-0 items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium text-sidebar-foreground/70 transition-colors hover:bg-sidebar-accent hover:text-sidebar-foreground aria-[current=page]:bg-sidebar-accent aria-[current=page]:text-sidebar-foreground"
-                activeProps={{
-                  className: "bg-sidebar-accent text-sidebar-foreground",
-                }}
+                data-active={active === group.id}
+                className="group flex min-h-11 min-w-0 items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium text-sidebar-foreground/70 transition-colors hover:bg-sidebar-accent hover:text-sidebar-foreground data-[active=true]:bg-sidebar-accent data-[active=true]:text-sidebar-foreground"
               >
-                <Icon className="h-5 w-5 shrink-0 text-muted-foreground transition-colors group-hover:text-sidebar-foreground [&[data-active=true]]:text-primary" />
-                <span className="min-w-0">{item.label}</span>
-                {item.to === "/erros" && <DueBadge className="ml-auto" />}
+                <Icon className="h-5 w-5 shrink-0 text-muted-foreground transition-colors group-hover:text-sidebar-foreground group-data-[active=true]:text-primary" />
+                <span className="min-w-0">{group.label}</span>
+                {group.id === "revisar" && <DueBadge className="ml-auto" />}
               </Link>
             );
           })}
@@ -427,6 +446,7 @@ function RootComponent() {
         <div className="flex w-full min-h-0 min-w-0 flex-1 flex-col md:w-auto">
           {!isLanding && <StatPills className="relative z-30 border-b border-border bg-background px-4 py-2 sm:px-6 md:px-10 md:py-3" />}
           <div className={isLanding ? undefined : 'min-h-0 flex-1 overflow-y-auto'}>
+            {!isLanding && <SectionTabs />}
             {pathname.startsWith('/prova') ? <PremiumGate><Outlet /></PremiumGate> : <Outlet />}
             {!isLanding && <Footer />}
           </div>

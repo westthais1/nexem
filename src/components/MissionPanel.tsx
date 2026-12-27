@@ -130,7 +130,7 @@ function NextAction({ next, isPremium, onUpgrade }: Omit<Props, "firstName">) {
       return (
         <Button asChild className={cta}>
           <Link to="/erros">
-            Revisar os erros de hoje <ArrowRight />
+            Fazer a revisão de hoje <ArrowRight />
           </Link>
         </Button>
       );

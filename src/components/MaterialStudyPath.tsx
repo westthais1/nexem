@@ -8,6 +8,8 @@ import { gradeMaterialQuiz, hasAchievementPath, isStepUnlocked, LEVEL_REQUIRED_C
 import type { PathStep } from "@/lib/materials";
 import { cn } from "@/lib/utils";
 import { awardXp } from "@/lib/xp";
+import { useQueryClient } from "@tanstack/react-query";
+import { MISTAKES_KEY } from "@/hooks/use-mistakes";
 import { AREA_INFO, areaOfMateria, canonicalSubjectName } from "@/lib/stats-areas";
 import { subjectOf } from "@/lib/mastery";
 import { getStudentStats } from "@/lib/stats.functions";
@@ -33,6 +35,7 @@ const MATERIAL_XP = 30;
 type Props = { material: { id: string; file_name: string; path: PathStep[]; step_status: MaterialProgress }; onSave: (progress: MaterialProgress) => Promise<void>; onRefresh: () => Promise<void> };
 export function MaterialStudyPath({ material: m, onSave, onRefresh }: Props) {
   const generate = useServerFn(processMaterial);
+  const client = useQueryClient();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [active, setActive] = useState<number | null>(null);
@@ -79,6 +82,7 @@ export function MaterialStudyPath({ material: m, onSave, onRefresh }: Props) {
           foi_correto: attempt.answers[i] === q.answer,
         })),
       });
+      void client.invalidateQueries({ queryKey: MISTAKES_KEY });
       if (firstPass) setReward(current.title);
       if (areaKey) {
         const after = await loadStats().catch(() => null);

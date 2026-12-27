@@ -9,14 +9,17 @@ import { NexMascot } from "@/components/NexMascot";
 import { TutorChat } from "@/components/TutorChat";
 import { Button } from "@/components/ui/button";
 import { ANSWER_LETTERS, useAnswerKeys, type AnswerLetter } from "@/hooks/use-answer-keys";
+import { FlashcardSession } from "@/components/FlashcardReview";
+import { todaySP, useFlashcards } from "@/hooks/use-flashcards";
 import { MISTAKES_KEY, useMistakes } from "@/hooks/use-mistakes";
 import type { DailyQuestion } from "@/lib/daily-challenge";
+import { CARD_SESSION_SIZE, dueCards, type DeckCard } from "@/lib/flashcards";
 import { REVIEW_INTERVALS, REVIEW_SESSION_SIZE, countMistakes, daysUntil } from "@/lib/mistakes";
 import { answerMistake, type NotebookItem, type ReviewResult } from "@/lib/mistakes.functions";
 import { AREA_INFO, areaOfMateria, type AreaKey } from "@/lib/stats-areas";
 
 const DESC =
-  "As questões que você errou no Desafio Diário voltam na hora certa, até você dominar cada uma.";
+  "O que você errou no Desafio Diário e nos seus materiais volta na hora certa, até você dominar.";
 
 export const Route = createFileRoute("/erros")({
   head: () => ({
@@ -33,11 +36,18 @@ export const Route = createFileRoute("/erros")({
 const optionText = (q: DailyQuestion, l: AnswerLetter) =>
   ({ A: q.opcao_a, B: q.opcao_b, C: q.opcao_c, D: q.opcao_d, E: q.opcao_e })[l];
 const areaOf = (q: DailyQuestion) => areaOfMateria(q.materia) ?? areaOfMateria(q.area_conhecimento);
+const originOf = (q: NotebookItem["question"]) =>
+  [q.materia ?? q.area_conhecimento, q.material && `Do seu material: ${q.material.title}`]
+    .filter(Boolean)
+    .join(" · ");
 const inDays = (n: number) => (n <= 0 ? "hoje" : n === 1 ? "amanhã" : `em ${n} dias`);
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
 function ErrosPage() {
   const query = useMistakes();
+  const flashcards = useFlashcards();
+  const [cardSession, setCardSession] = useState<DeckCard[] | null>(null);
+  const cards = dueCards(flashcards.data ?? [], todaySP());
   const [area, setArea] = useState<AreaKey | null>(null);
   const [session, setSession] = useState<NotebookItem[] | null>(null);
 
@@ -65,6 +75,16 @@ function ErrosPage() {
       </main>
     );
 
+  if (cardSession)
+    return (
+      <main className="w-full">
+        <div className="mx-auto max-w-3xl px-4 py-6 sm:px-6 md:py-10">
+          <h1 className="text-lg font-semibold">Flashcards de hoje</h1>
+          <FlashcardSession cards={cardSession} onDone={() => setCardSession(null)} />
+        </div>
+      </main>
+    );
+
   return (
     <main className="w-full">
       <div className="mx-auto max-w-4xl px-4 py-6 sm:px-6 md:py-10">
@@ -88,13 +108,32 @@ function ErrosPage() {
           </div>
         )}
 
+        {cards.length > 0 && (
+          <section className="mt-6 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-border bg-card p-5 sm:px-7">
+            <div>
+              <h2 className="text-lg font-semibold">
+                {plural(cards.length, "flashcard volta", "flashcards voltam")} hoje
+              </h2>
+              <p className="mt-1 text-sm text-muted-foreground">Dos seus materiais.</p>
+            </div>
+            <Button
+              variant="outline"
+              className="w-full sm:w-auto"
+              onClick={() => setCardSession(cards.slice(0, CARD_SESSION_SIZE))}
+            >
+              Revisar cartões <ArrowRight />
+            </Button>
+          </section>
+        )}
+
         {query.data && all.length === 0 && (
           <section className="mt-8 flex flex-col items-start gap-5 rounded-2xl border border-border bg-card p-6 sm:flex-row sm:items-center">
             <NexMascot mood="neutral" size={88} />
             <div>
               <h2 className="text-xl font-semibold">Nenhum erro por aqui ainda</h2>
               <p className="mt-1 text-sm text-muted-foreground">
-                Quando você errar uma questão no Desafio Diário, ela aparece aqui no dia seguinte.
+                Quando você errar uma questão no Desafio Diário ou na trilha de um material, ela
+                aparece aqui no dia seguinte.
               </p>
               <Button asChild className="mt-4">
                 <Link to="/desafio">Ir para o Desafio Diário</Link>
@@ -209,7 +248,7 @@ function MistakeList({
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-sm font-medium">{q.enunciado}</span>
                     <span className="mt-0.5 block text-xs text-muted-foreground">
-                      {q.materia ?? q.area_conhecimento}
+                      {originOf(q)}
                       {i.volta ? ` · volta ${inDays(daysUntil(i.volta, today))}` : ""}
                     </span>
                   </span>
@@ -341,7 +380,7 @@ function ReviewSession({ items, onExit }: { items: NotebookItem[]; onExit: () =>
         className="mt-6 rounded-2xl border border-border bg-card p-4 sm:p-6"
       >
         <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
-          <span>{q.materia ?? q.area_conhecimento}</span>
+          <span>{originOf(q)}</span>
           <Steps value={result ? result.etapa : item.etapa} />
         </div>
         <p className="mt-4 whitespace-pre-line break-words leading-relaxed">{q.enunciado}</p>

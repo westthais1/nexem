@@ -150,11 +150,12 @@ function TodaySection() {
   const { isPremium, openUpgrade } = useSubscription();
   const weekday = weekdayNamePt();
   const doneToday = Boolean(game.data?.run?.completed) || Boolean(data?.desafioFeitoHoje);
-  const next = data ? planToday(data.schedule, weekday, doneToday, mistakes.data?.hoje ?? 0) : null;
+  const due = mistakes.data?.hoje ?? 0;
+  const dueCards = mistakes.data?.cartoes ?? 0;
+  const next = data ? planToday(data.schedule, weekday, doneToday, due + dueCards) : null;
   const day = data?.schedule?.find((d) => d.day === weekday) ?? null;
   const session = day?.sessions[0];
   const card = "flex flex-col rounded-2xl border border-border bg-card p-6";
-  const due = mistakes.data?.hoje ?? 0;
   return (
     <>
       <MissionPanel firstName={firstName} next={next} isPremium={isPremium} onUpgrade={openUpgrade} />
@@ -186,12 +187,14 @@ function TodaySection() {
               : mistakes.isError
                 ? 'Não conseguimos abrir seu caderno agora.'
                 : due > 0
-                  ? `${due === 1 ? '1 questão que você errou volta' : `${due} questões que você errou voltam`} hoje.`
+                  ? `${due === 1 ? '1 questão que você errou volta' : `${due} questões que você errou voltam`} hoje${dueCards > 0 ? `, mais ${dueCards} ${dueCards === 1 ? 'flashcard' : 'flashcards'}` : ''}.`
+                  : dueCards > 0
+                    ? `${dueCards === 1 ? '1 flashcard do seu material volta' : `${dueCards} flashcards dos seus materiais voltam`} hoje.`
                   : mistakes.data && mistakes.data.agendadas + mistakes.data.dominadas > 0
                     ? `Tudo em dia. ${mistakes.data.agendadas} na fila, ${mistakes.data.dominadas} ${mistakes.data.dominadas === 1 ? 'dominada' : 'dominadas'}.`
                     : 'As questões que você errar no desafio voltam aqui para revisar.'}
           </p>
-          <Link to="/erros" className={`${linkCls} mt-auto pt-4`}>{due > 0 ? 'Revisar agora →' : 'Abrir caderno →'}</Link>
+          <Link to="/erros" className={`${linkCls} mt-auto pt-4`}>{due + dueCards > 0 ? 'Revisar agora →' : 'Abrir caderno →'}</Link>
         </section>
       </div>
     </>

@@ -1,5 +1,5 @@
 /**
- * Caderno de Erros: decide quando cada questão errada no Desafio Diário volta.
+ * Caderno de Erros: decide quando cada questão errada no Desafio Diário ou na trilha de um material volta.
  * Puro e browser-safe. As respostas vêm sempre de dados já corrigidos no servidor:
  * daily_challenge_runs (erro original) e enem_user_attempts com prefixo REVIEW_PREFIX (revisões).
  */
@@ -115,8 +115,14 @@ export function buildNotebook<Q extends { id: number | string }>(
 
 const rank = (s: MistakeStatus) => (s === "hoje" ? 0 : s === "agendada" ? 1 : 2);
 
-export type MistakeCounts = { hoje: number; agendadas: number; dominadas: number };
-export function countMistakes(items: { status: MistakeStatus }[]): MistakeCounts {
+export type MistakeCounts = {
+  hoje: number;
+  agendadas: number;
+  dominadas: number;
+  /** Flashcards de Meus Materiais que voltam hoje. */
+  cartoes: number;
+};
+export function countMistakes(items: { status: MistakeStatus }[], cartoes = 0): MistakeCounts {
   const n = (s: MistakeStatus) => items.filter((i) => i.status === s).length;
-  return { hoje: n("hoje"), agendadas: n("agendada"), dominadas: n("dominada") };
+  return { hoje: n("hoje"), agendadas: n("agendada"), dominadas: n("dominada"), cartoes };
 }

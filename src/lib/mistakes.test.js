@@ -81,7 +81,7 @@ describe("Caderno de Erros", () => {
     expect(buildNotebook([], [rev("9", false, "2026-12-02")], "2026-12-03")).toEqual([]));
   test("contagem e datas", () => {
     expect(countMistakes([{ status: "hoje" }, { status: "hoje" }, { status: "dominada" }])).toEqual(
-      { hoje: 2, agendadas: 0, dominadas: 1 },
+      { hoje: 2, agendadas: 0, dominadas: 1, cartoes: 0 },
     );
     expect(addDays("2026-12-31", 1)).toBe("2027-01-01");
     expect(daysUntil("2027-01-03", "2026-12-31")).toBe(3);

@@ -19,6 +19,9 @@ import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { MaterialStudyPath } from "@/components/MaterialStudyPath";
 import { type MaterialProgress } from "@/lib/material-path";
+import { cardState, type CardStatus } from "@/lib/flashcards";
+import { todaySP, useMarkCard } from "@/hooks/use-flashcards";
+import { MISTAKES_KEY } from "@/hooks/use-mistakes";
 
 export const Route = createFileRoute("/materiais")({
   head: () => ({
@@ -37,7 +40,7 @@ export const Route = createFileRoute("/materiais")({
 type Material = {
   id: string; file_name: string; file_type: string; file_size: number; title: string; created_at: string;
   bullets: string[]; detailed: string; flashcards: Flashcard[]; path: PathStep[];
-   card_status: Record<string, "got" | "review">; step_status: MaterialProgress;
+   card_status: CardStatus; step_status: MaterialProgress;
 };
 type Upload = { key: string; name: string; state: "reading" | "processing" | "error" | "limit"; error?: string };
 type Tab = "docs" | "notes" | "cards" | "path";
@@ -83,7 +86,7 @@ function MateriaisPage() {
   const { isPremium, openUpgrade } = useSubscription();
 
   const { data: materials = [], isPending } = useQuery({
-    queryKey: ["study-materials"],
+    queryKey: ["study-materials", "list"],
     queryFn: async () => {
       const { data, error } = await supabase.from("study_materials").select("*").order("created_at", { ascending: false });
       if (error) throw error;
@@ -121,23 +124,24 @@ function MateriaisPage() {
     }
   }, [remaining, uploads, process, qc]);
 
-  const updateMaterial = useCallback(async (id: string, patch: Partial<Pick<Material, "card_status" | "step_status">>) => {
-    qc.setQueryData<Material[]>(["study-materials"], (old) => old?.map((m) => (m.id === id ? { ...m, ...patch } : m)));
+  const updateMaterial = useCallback(async (id: string, patch: Partial<Pick<Material, "step_status">>) => {
+    qc.setQueryData<Material[]>(["study-materials", "list"], (old) => old?.map((m) => (m.id === id ? { ...m, ...patch } : m)));
     const { error } = await supabase.from("study_materials").update(patch).eq("id", id);
     if (error) { await qc.invalidateQueries({ queryKey: ["study-materials"] }); throw error; }
   }, [qc]);
 
   const remove = async (id: string) => {
-    qc.setQueryData<Material[]>(["study-materials"], (old) => old?.filter((m) => m.id !== id));
+    qc.setQueryData<Material[]>(["study-materials", "list"], (old) => old?.filter((m) => m.id !== id));
     await supabase.from("study_materials").delete().eq("id", id);
     void qc.invalidateQueries({ queryKey: ["study-materials"] });
+    void qc.invalidateQueries({ queryKey: MISTAKES_KEY });
   };
 
   return (
     <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6">
       <header className="mb-6 space-y-2">
         <h1 className="font-display text-3xl font-semibold tracking-tight">Meus Materiais</h1>
-        <p className="text-muted-foreground">Envie provas antigas, resumos e anotações. O Nex transforma tudo em resumos, flashcards e uma trilha de estudo.</p>
+        <p className="text-muted-foreground">Envie provas antigas, resumos e anotações. O Nex transforma tudo em resumos, flashcards e uma trilha de estudo, e traz o conteúdo de volta no Desafio Diário e no Caderno de Erros.</p>
       </header>
 
       <nav className="mb-6 flex gap-2 overflow-x-auto pb-1" aria-label="Seções">
@@ -168,7 +172,7 @@ function MateriaisPage() {
       )}
       {tab !== "docs" && !selected && <Empty onGo={() => setTab("docs")} />}
       {tab === "notes" && selected && <NotesTab m={selected} />}
-      {tab === "cards" && selected && <CardsTab key={selected.id} m={selected} onStatus={(cs) => updateMaterial(selected.id, { card_status: cs })} />}
+      {tab === "cards" && selected && <CardsTab key={selected.id} m={selected} />}
       {tab === "path" && selected && <MaterialStudyPath key={selected.id} material={selected} onSave={(ss) => updateMaterial(selected.id, { step_status: ss })} onRefresh={() => qc.invalidateQueries({ queryKey: ["study-materials"] })} />}
     </main>
   );
@@ -192,7 +196,7 @@ function DocsTab(props: {
   const [drag, setDrag] = useState(false);
   const locked = !props.isPremium && props.remaining <= 0;
   return (
-    <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_280px]">
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_280px]">
       <section className="space-y-6 rounded-3xl bg-card p-4 sm:p-6">
         <div
           onDragOver={(e) => { e.preventDefault(); setDrag(true); }}
@@ -297,18 +301,32 @@ function NotesTab({ m }: { m: Material }) {
   );
 }
 
-function CardsTab({ m, onStatus }: { m: Material; onStatus: (cs: Material["card_status"]) => void }) {
+function CardsTab({ m }: { m: Material }) {
+  const save = useMarkCard();
+  const today = todaySP();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
   const [reviewOnly, setReviewOnly] = useState(false);
-  const deck = m.flashcards.map((c, i) => ({ ...c, i })).filter((c) => !reviewOnly || m.card_status[c.i] !== "got");
+  const deck = m.flashcards.map((c, i) => ({ ...c, i })).filter((c) => !reviewOnly || ["nova", "hoje"].includes(cardState(m.card_status[c.i], today)));
   const [idx, setIdx] = useState(0);
   const [flipped, setFlipped] = useState(false);
   const card = deck[Math.min(idx, Math.max(0, deck.length - 1))];
-  const got = Object.values(m.card_status).filter((s) => s === "got").length;
-  const mark = (s: "got" | "review") => {
-    if (!card) return;
-    onStatus({ ...m.card_status, [card.i]: s });
+  const got = m.flashcards.filter((_, i) => cardState(m.card_status[i], today) === "dominada").length;
+  const mark = async (lembrou: boolean) => {
+    if (!card || busy) return;
+    setBusy(true);
+    setError("");
+    // Vira antes de salvar para a resposta do próximo cartão não aparecer.
     setFlipped(false);
-    setIdx((v) => (reviewOnly && s === "got" ? v : (v + 1) % Math.max(1, deck.length)));
+    try {
+      await save({ materialId: m.id, index: card.i }, lembrou);
+      // No modo revisão o cartão respondido sai do baralho, então o próximo já ocupa a posição.
+      setIdx((v) => (reviewOnly ? v : (v + 1) % Math.max(1, deck.length)));
+    } catch {
+      setError("Sua resposta não foi salva. Tente de novo.");
+    } finally {
+      setBusy(false);
+    }
   };
   return (
     <section className="mx-auto max-w-2xl space-y-5">
@@ -330,9 +348,11 @@ function CardsTab({ m, onStatus }: { m: Material; onStatus: (cs: Material["card_
           </button>
           <p className="text-center text-xs text-muted-foreground">Cartão {Math.min(idx, deck.length - 1) + 1} de {deck.length} · toque para virar</p>
           <div className="grid grid-cols-2 gap-3">
-            <Button variant="outline" onClick={() => mark("review")}>Preciso revisar</Button>
-            <Button onClick={() => mark("got")}><Check /> Entendi</Button>
+            <Button variant="outline" disabled={busy} onClick={() => void mark(false)}>Preciso revisar</Button>
+            <Button disabled={busy} onClick={() => void mark(true)}><Check /> Entendi</Button>
           </div>
+          {error && <p role="alert" className="text-center text-sm text-destructive">{error}</p>}
+          <p className="text-center text-xs text-muted-foreground">Os cartões voltam em 1, 3 e 7 dias, no fim do Desafio Diário e no Caderno de Erros.</p>
         </>
       )}
     </section>
