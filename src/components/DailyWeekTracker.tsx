@@ -37,7 +37,7 @@ export function DailyWeekTracker({ history, streak, bestStreak, shields, shieldD
     return () => { clearTimeout(milestones); clearTimeout(close); };
   }, [extrasVisible]);
 
-  return <section className="mt-6 flex flex-wrap items-center justify-between gap-4 border-y border-border py-4" aria-label="Sua semana de estudos">
+  return <section className="flex flex-wrap items-center justify-between gap-4" aria-label="Sua semana de estudos">
     <div className="flex gap-1 sm:gap-2">
       {today && dailyWeek(history, today).map(day => <div key={day.day} className="flex w-10 flex-col items-center gap-1">
         <span className="text-xs text-muted-foreground">{day.label}</span>

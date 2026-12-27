@@ -32,21 +32,26 @@ import { RewardModal, SnakePath, type SnakeNode } from "@/components/SnakePath";
 
 const MATERIAL_XP = 30;
 
-type Props = { material: { id: string; file_name: string; path: PathStep[]; step_status: MaterialProgress }; onSave: (progress: MaterialProgress) => Promise<void>; onRefresh: () => Promise<void> };
-export function MaterialStudyPath({ material: m, onSave, onRefresh }: Props) {
+type Props = { material: { id: string; file_name: string; path: PathStep[]; step_status: MaterialProgress }; onSave: (progress: MaterialProgress) => Promise<void>; onRefresh: () => Promise<void>;
+  /** Etapa aberta, vinda do endereço da página; null mostra a trilha. */
+  step: number | null; onStep: (step: number | null) => void };
+export function MaterialStudyPath({ material: m, onSave, onRefresh, step, onStep }: Props) {
   const generate = useServerFn(processMaterial);
   const client = useQueryClient();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const [active, setActive] = useState<number | null>(null);
   const [answers, setAnswers] = useState<number[]>([]);
   const [result, setResult] = useState<QuizAttempt | null>(null);
   const [reward, setReward] = useState<string | null>(null);
   const [moved, setMoved] = useState<Moved | null>(null);
   const loadStats = useServerFn(getStudentStats);
   const ready = hasAchievementPath(m.path);
+  // Link para etapa bloqueada ou inexistente cai na trilha.
+  const active = ready && step !== null && m.path[step] && isStepUnlocked(step, m.step_status) ? step : null;
+  const [shown, setShown] = useState(active);
+  if (shown !== active) { setShown(active); setAnswers([]); setResult(null); setError(""); }
+  const nextStep = active !== null && m.path[active + 1] ? active + 1 : null;
   const done = m.path.filter((_, i) => statusOf(m.step_status[i]) === "done").length;
-  const groups = Array.from(new Set(m.path.filter((s) => !s.final).map((s) => s.subject || "Conteúdo do material")));
   const current = active === null ? null : m.path[active];
   const questions = current?.questions ?? [];
   const correctCount = result ? questions.reduce((sum, q, i) => sum + (result.answers[i] === q.answer ? 1 : 0), 0) : 0;
@@ -95,17 +100,17 @@ export function MaterialStudyPath({ material: m, onSave, onRefresh }: Props) {
   }
   function open(i: number) {
     if (!isStepUnlocked(i, m.step_status)) return;
-    setActive(i); setAnswers([]); setResult(null); setError("");
+    onStep(i);
   }
   function retry() { setAnswers([]); setResult(null); setError(""); }
-  if (!ready) return <section className="space-y-5 py-6">
-    <div className="flex items-center gap-3"><GraduationCap className="h-10 w-10 text-primary" /><h2 className="font-display text-2xl font-semibold">Sua trilha de conquistas</h2></div>
-    <p className="text-muted-foreground">Este material ainda usa a trilha anterior. Gere as etapas por assunto e o simulado final.</p>
+  if (!ready) return <section className="space-y-5">
+    <div className="flex items-center gap-3"><GraduationCap className="h-10 w-10 text-primary" /><h2 className="font-display text-2xl font-semibold">Monte a trilha deste material</h2></div>
+    <p className="text-muted-foreground">Este material foi enviado antes das etapas com questões. Gere agora as etapas por assunto e o simulado final.</p>
     <Button onClick={upgrade} disabled={busy}>{busy ? <Loader2 className="animate-spin" /> : <Sparkles />}{busy ? "Preparando assuntos e questões…" : "Gerar etapas e simulado"}</Button>
     {error && <p role="alert" className="text-destructive">{error}</p>}
   </section>;
   if (current) return <section className="mx-auto max-w-3xl space-y-6">
-    <div className="flex flex-wrap items-center justify-between gap-3"><Badge variant="secondary">{current.subject} · {current.final ? "Simulado final" : `Etapa ${current.level}`}</Badge><div className="flex flex-wrap gap-2">{!current.final && <PracticeLink subject={current.subject} />}<Button variant="ghost" onClick={() => setActive(null)}><X />Voltar à trilha</Button></div></div>
+    <div className="flex flex-wrap items-center justify-between gap-3"><Badge variant="secondary">{current.subject} · {current.final ? "Simulado final" : `Etapa ${current.level}`}</Badge><div className="flex flex-wrap gap-2">{!current.final && <PracticeLink subject={current.subject} />}<Button variant="ghost" onClick={() => onStep(null)}><X />Voltar à trilha</Button></div></div>
     <h2 className="font-display text-2xl font-semibold">{current.title.replace(/\bnível (?=[1-3]\b)/gi, "Etapa ")}</h2>
     {!result ? <>
       <p className="text-sm text-muted-foreground">{answers.filter((a) => a >= 0).length}/{questions.length} respondidas · {current.final ? `conquista com ${PASS_PERCENT}% de acertos` : `${LEVEL_REQUIRED_CORRECT} acertos liberam a próxima etapa`}</p>
@@ -116,15 +121,15 @@ export function MaterialStudyPath({ material: m, onSave, onRefresh }: Props) {
           <span className="leading-relaxed">{String.fromCharCode(65 + j)}. {option}</span>
         </label>)}
       </fieldset>)}
-      <Button onClick={submit} disabled={busy || answers.length !== questions.length || answers.some((a) => a < 0)}>{busy ? <Loader2 className="animate-spin" /> : <Flag />}{current.final ? "Entregar simulado" : "Concluir missão"}</Button>
+      <Button size="lg" onClick={submit} disabled={busy || answers.length !== questions.length || answers.some((a) => a < 0)}>{busy ? <Loader2 className="animate-spin" /> : <Flag />}{current.final ? "Entregar simulado" : "Concluir etapa"}</Button>
     </> : <>
       <div className="flex items-start gap-4 rounded-lg border border-border bg-card p-5">{result.passed ? <Trophy className="h-12 w-12 shrink-0 text-primary" /> : <RefreshCw className="h-12 w-12 shrink-0 text-primary" />}<div><p className="font-display text-3xl font-semibold">{result.score}%</p><p className="text-sm text-muted-foreground">{result.passed ? current.final ? "Material concluído! Conquista final desbloqueada." : "Conquista desbloqueada! Próxima etapa liberada." : current.final ? `Você acertou ${correctCount} de ${questions.length}. São necessários ${PASS_PERCENT}% para concluir o material.` : `Você acertou ${correctCount} de ${questions.length}. Bastam ${LEVEL_REQUIRED_CORRECT} acertos para liberar a próxima etapa.`}</p>{!result.passed && <p className="mt-1 text-sm text-muted-foreground">Revise as explicações abaixo e tente de novo — você continua aqui, sem perder o progresso.</p>}</div></div>
       {questions.map((q, i) => <article key={i} className="space-y-2 border-b border-border pb-4"><h3 className="font-medium">{i + 1}. {q.prompt}</h3><p className={result.answers[i] === q.answer ? "text-primary" : "text-destructive"}>{result.answers[i] === q.answer ? "Acertou" : "Precisa revisar"} · Sua resposta: {String.fromCharCode(65 + (result.answers[i] ?? 0))}</p><p className="text-sm font-medium">Correta: {String.fromCharCode(65 + q.answer)}. {q.options[q.answer]}</p><p className="text-sm leading-relaxed text-muted-foreground">{q.explanation}</p></article>)}
       {moved && <div className="rounded-lg border border-accent/40 bg-accent/5 p-4 text-sm"><p className="font-semibold text-foreground">Seu progresso em {moved.area}</p><p className="mt-1 text-muted-foreground">Acertos na área: {moved.before ?? "—"}% → <strong className="text-foreground">{moved.after ?? "—"}%</strong> · {moved.total} questões contadas nas suas Estatísticas.</p><Link to="/estatisticas" className="mt-2 inline-flex font-semibold text-primary hover:underline">Ver nas Estatísticas →</Link></div>}
-      <div className="flex flex-wrap gap-3">{result.passed ? <><Button onClick={() => setActive(null)}>Ver conquistas<ChevronRight /></Button><Button variant="outline" onClick={retry}>Tenta de novo</Button></> : <><Button onClick={retry}><RefreshCw />Tenta de novo</Button><Button variant="outline" onClick={() => setActive(null)}>Ver conquistas<ChevronRight /></Button></>}</div>
+      <div className="flex flex-wrap gap-3">{result.passed ? <>{nextStep !== null && <Button size="lg" onClick={() => onStep(nextStep)}>{m.path[nextStep]?.final ? "Fazer o simulado" : "Próxima etapa"}<ChevronRight /></Button>}<Button size="lg" variant={nextStep === null ? "default" : "outline"} onClick={() => onStep(null)}>Ver a trilha</Button></> : <><Button size="lg" onClick={retry}><RefreshCw />Tentar de novo</Button><Button size="lg" variant="outline" onClick={() => onStep(null)}>Ver a trilha</Button></>}</div>
     </>}
     {error && <p role="alert" className="text-destructive">{error}</p>}
-    <RewardModal open={reward !== null} xp={MATERIAL_XP} title={(reward ?? "").replace(/\bnível (?=[1-3]\b)/gi, "Etapa ")} onClose={() => setReward(null)} />
+    <RewardModal open={reward !== null} xp={MATERIAL_XP} next={active !== null && m.path[active]?.final ? "Você concluiu este material." : "A próxima etapa foi liberada."} title={(reward ?? "").replace(/\bnível (?=[1-3]\b)/gi, "Etapa ")} onClose={() => setReward(null)} />
   </section>;
   const toNode = (s: PathStep, i: number): SnakeNode => {
     const unlocked = isStepUnlocked(i, m.step_status);
@@ -142,8 +147,7 @@ export function MaterialStudyPath({ material: m, onSave, onRefresh }: Props) {
   };
   const nodes = m.path.map(toNode);
   return <section className="space-y-8">
-    <header className="flex flex-wrap items-center justify-between gap-4"><div><h2 className="font-display text-2xl font-semibold">Trilha de conquistas</h2><p className="mt-1 text-sm text-muted-foreground">{groups.length} assuntos · {done}/{m.path.length} conquistas · +{MATERIAL_XP} XP por desafio</p></div><Badge variant="outline"><GraduationCap className="mr-2 h-4 w-4" />{done === m.path.length ? "Material dominado" : "Em evolução"}</Badge></header>
-    <div className="flex flex-wrap gap-3">{groups.map((g) => <div key={g} className="flex flex-wrap items-center gap-2 rounded-lg border border-border bg-card px-3 py-2"><span className="text-sm font-medium text-foreground">{g}</span><PracticeLink subject={g} /></div>)}</div>
+    <p className="text-center text-sm text-muted-foreground">{done} de {m.path.length} etapas conquistadas · +{MATERIAL_XP} XP em cada uma</p>
     <SnakePath nodes={nodes} className="pb-8" />
   </section>;
 }

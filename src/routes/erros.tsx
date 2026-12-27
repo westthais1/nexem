@@ -5,6 +5,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { ArrowRight, Check, ChevronDown, Loader2, RotateCcw, Sparkles, X } from "lucide-react";
 
 import { KeyboardHint } from "@/components/KeyboardHint";
+import { MaterialLink } from "@/components/MaterialLink";
 import { NexMascot } from "@/components/NexMascot";
 import { TutorChat } from "@/components/TutorChat";
 import { Button } from "@/components/ui/button";
@@ -79,7 +80,7 @@ function ErrosPage() {
     return (
       <main className="w-full">
         <div className="mx-auto max-w-3xl px-4 py-6 sm:px-6 md:py-10">
-          <h1 className="text-lg font-semibold">Flashcards de hoje</h1>
+          <h1 className="text-lg font-semibold">Cartões de hoje</h1>
           <FlashcardSession cards={cardSession} onDone={() => setCardSession(null)} />
         </div>
       </main>
@@ -108,24 +109,6 @@ function ErrosPage() {
           </div>
         )}
 
-        {cards.length > 0 && (
-          <section className="mt-6 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-border bg-card p-5 sm:px-7">
-            <div>
-              <h2 className="text-lg font-semibold">
-                {plural(cards.length, "flashcard volta", "flashcards voltam")} hoje
-              </h2>
-              <p className="mt-1 text-sm text-muted-foreground">Dos seus materiais.</p>
-            </div>
-            <Button
-              variant="outline"
-              className="w-full sm:w-auto"
-              onClick={() => setCardSession(cards.slice(0, CARD_SESSION_SIZE))}
-            >
-              Revisar cartões <ArrowRight />
-            </Button>
-          </section>
-        )}
-
         {query.data && all.length === 0 && (
           <section className="mt-8 flex flex-col items-start gap-5 rounded-2xl border border-border bg-card p-6 sm:flex-row sm:items-center">
             <NexMascot mood="neutral" size={88} />
@@ -135,8 +118,10 @@ function ErrosPage() {
                 Quando você errar uma questão no Desafio Diário ou na trilha de um material, ela
                 aparece aqui no dia seguinte.
               </p>
-              <Button asChild className="mt-4">
-                <Link to="/desafio">Ir para o Desafio Diário</Link>
+              <Button asChild size="lg" className="mt-4">
+                <Link to="/desafio">
+                  Ir para o Desafio Diário <ArrowRight />
+                </Link>
               </Button>
             </div>
           </section>
@@ -179,7 +164,7 @@ function ErrosPage() {
                 {counts.hoje > 0 && (
                   <Button
                     size="lg"
-                    className="h-12 w-full rounded-xl text-base sm:w-auto"
+                    className="w-full sm:w-auto"
                     onClick={() => setSession(due.slice(0, REVIEW_SESSION_SIZE))}
                   >
                     {counts.hoje > REVIEW_SESSION_SIZE
@@ -194,11 +179,30 @@ function ErrosPage() {
                 . No terceiro acerto seguido, a questão está dominada.
               </p>
             </section>
-
-            <MistakeList title="Agendadas" items={waiting} today={today} />
-            <MistakeList title="Dominadas" items={mastered} today={today} />
           </>
         )}
+
+        {cards.length > 0 && (
+          <section className="mt-5 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-border bg-card p-5 sm:px-7">
+            <div>
+              <h2 className="text-lg font-semibold">
+                {plural(cards.length, "cartão volta", "cartões voltam")} hoje
+              </h2>
+              <p className="mt-1 text-sm text-muted-foreground">Dos seus materiais.</p>
+            </div>
+            <Button
+              size="lg"
+              variant="outline"
+              className="w-full sm:w-auto"
+              onClick={() => setCardSession(cards.slice(0, CARD_SESSION_SIZE))}
+            >
+              Revisar cartões <ArrowRight />
+            </Button>
+          </section>
+        )}
+
+        <MistakeList title="Agendadas" items={waiting} today={today} />
+        <MistakeList title="Dominadas" items={mastered} today={today} />
       </div>
     </main>
   );
@@ -339,8 +343,10 @@ function ReviewSession({ items, onExit }: { items: NotebookItem[]; onExit: () =>
           {hits < results.length ? " As que faltaram voltam amanhã." : ""}
         </p>
         <div className="mt-6 flex flex-wrap justify-center gap-3">
-          <Button onClick={onExit}>Voltar ao caderno</Button>
-          <Button asChild variant="outline">
+          <Button size="lg" onClick={onExit}>
+            Voltar ao caderno
+          </Button>
+          <Button asChild size="lg" variant="outline">
             <Link to="/">Ir para o início</Link>
           </Button>
         </div>
@@ -447,6 +453,7 @@ function ReviewSession({ items, onExit }: { items: NotebookItem[]; onExit: () =>
               Resposta correta: {result.resposta}.{" "}
               {result.explicacao ?? "Esta questão ainda não tem explicação."}
             </p>
+            {!result.correto && <MaterialLink question={q} className="mt-4" />}
           </div>
         )}
 
@@ -486,6 +493,8 @@ function ReviewSession({ items, onExit }: { items: NotebookItem[]; onExit: () =>
         options={ANSWER_LETTERS.map((l) => `${l}) ${optionText(q, l)}`)}
         area={q.area_conhecimento ?? "ENEM"}
         explicacao={null}
+        materia={q.materia}
+        materialId={q.material?.id}
         hintToken={hintToken}
       />
     </>

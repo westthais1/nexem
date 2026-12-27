@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { scrollContentTop } from "@/lib/scroll";
 import { AREA_INFO } from "@/lib/stats-areas";
 import { useServerFn } from "@tanstack/react-start";
 import { Check, Clock, Loader2, Lock } from "lucide-react";
@@ -217,7 +218,7 @@ function ProvaCompletaPage() {
       if (faltantes > 0)
         setAviso(`O banco ainda não tem questões suficientes: ${faltantes} posição(ões) ficaram vazias.`);
       setSession({ day, startedAt: Date.now(), questions, respostas: {}, redacao: "", submittedAt: null });
-      window.scrollTo({ top: 0 });
+      scrollContentTop();
     } catch (e) {
       setError((e as Error).message);
     } finally {
@@ -365,7 +366,7 @@ function ExamRoom({
           },
         },
       }).catch((e) => console.error("[Prova Completa] Falha ao salvar", e));
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      scrollContentTop();
     },
     [submitted, session, onChange, cfg.areas, resultado],
   );

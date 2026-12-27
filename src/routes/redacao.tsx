@@ -1,3 +1,4 @@
+import { scrollContentTop } from "@/lib/scroll";
 import { useMemo, useRef, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -18,7 +19,7 @@ export const Route = createFileRoute("/redacao")({
       {
         name: "description",
         content:
-          "Escreva sua redação do ENEM e receba correção competência por competência com o Professor Claude.",
+          "Escreva sua redação do ENEM e receba correção competência por competência com o Nex.",
       },
       { property: "og:title", content: "Redação Inteligente — Nexem" },
       {
@@ -459,7 +460,7 @@ function RedacaoPage() {
 
               <div className="mt-5 flex items-center justify-between gap-4">
                 <p className="text-xs text-muted-foreground">
-                  O Professor Claude analisa as 5 competências do ENEM.
+                  O Nex analisa as 5 competências do ENEM.
                 </p>
                 <button
                   onClick={handleSubmit}
@@ -485,7 +486,7 @@ function RedacaoPage() {
                 <div className="flex items-center gap-3 text-foreground">
                   <Loader2 className="h-5 w-5 animate-spin text-accent" />
                   <span className="text-sm font-medium">
-                    O Professor Claude está analisando sua redação…
+                    O Nex está analisando sua redação…
                   </span>
                 </div>
                 <div className="mt-4 space-y-2">
@@ -513,7 +514,7 @@ function RedacaoPage() {
                     </span>
                   </div>
                   <p className="mt-1 text-sm text-muted-foreground">
-                    Nota atribuída pelo Professor Claude
+                    Nota atribuída pelo Nex
                   </p>
                   {feedback.comentario && (
                     <div className="mt-3 max-h-[28rem] overflow-y-auto whitespace-pre-wrap rounded-xl bg-muted/40 p-3 text-sm leading-relaxed text-foreground/90">
@@ -553,7 +554,7 @@ function RedacaoPage() {
                 <div className="rounded-2xl border border-border bg-card p-6 card-glow">
 
                   <h3 className="text-sm font-semibold text-foreground">
-                    Dicas do Professor Claude
+                    Dicas do Nex
                   </h3>
                   <ul className="mt-3 space-y-2 text-sm text-muted-foreground">
                     {feedback.dicas.map((s) => (
@@ -572,7 +573,7 @@ function RedacaoPage() {
           onOpen={(e) => {
             setFeedback({ c1: e.c1, c2: e.c2, c3: e.c3, c4: e.c4, c5: e.c5, nota_total: e.nota_total, comentario: e.comentario ?? "", dicas: Array.isArray(e.feedback) ? (e.feedback as string[]) : [], transcricao: "" });
             setStatus("done");
-            window.scrollTo({ top: 0, behavior: "smooth" });
+            scrollContentTop();
           }}
         />
       </div>

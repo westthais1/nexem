@@ -54,12 +54,11 @@ export function LearningProfileView({ profile: p }: { profile: LearningProfile }
   const faltam = Math.max(0, SOLID_AFTER - p.respostas);
 
   return (
-    <section aria-labelledby="perfil-estudo" className="my-8 rounded-2xl border border-border bg-card p-5 sm:p-6">
+    <section aria-labelledby="perfil-estudo" className="rounded-2xl border border-border bg-card p-5 sm:p-6">
       <div className="flex flex-wrap items-end justify-between gap-2">
         <div>
-          <p className="text-xs font-bold tracking-[0.14em] text-accent uppercase">Perfil de estudo</p>
-          <h2 id="perfil-estudo" className="mt-1 text-2xl font-semibold">
-            Onde você está no ENEM
+          <h2 id="perfil-estudo" className="text-2xl font-semibold">
+            Matéria por matéria
           </h2>
         </div>
         <p className="text-sm text-muted-foreground">
@@ -205,38 +204,5 @@ function InsightList({
         </ul>
       )}
     </div>
-  );
-}
-
-/** Resumo de uma linha para o fim do Desafio Diário. */
-export function LearningProfileSummary() {
-  const { data } = useLearningProfile();
-  if (!data || data.respostas === 0) return null;
-  const forte = data.fortes[0];
-  const treinar = data.treinar[0];
-  if (!forte && !treinar) return null;
-  return (
-    <section className="rounded-xl border border-border bg-card p-4">
-      <h3 className="text-sm font-semibold">Seu perfil depois de hoje</h3>
-      <dl className="mt-2 grid gap-2 text-sm sm:grid-cols-2">
-        {forte && (
-          <div>
-            <dt className="text-xs text-muted-foreground">Mais forte</dt>
-            <dd className="font-medium">{forte.label}</dd>
-          </div>
-        )}
-        {treinar && (
-          <div>
-            <dt className="text-xs text-muted-foreground">Treinar mais</dt>
-            <dd className="font-medium">
-              {treinar.label} <span className="font-normal text-muted-foreground">· {treinar.motivo}</span>
-            </dd>
-          </div>
-        )}
-      </dl>
-      <Button asChild variant="link" className="mt-1 h-auto p-0">
-        <Link to="/perfil">Ver perfil completo</Link>
-      </Button>
-    </section>
   );
 }

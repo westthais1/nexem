@@ -97,7 +97,7 @@
   --accent: oklch(0.53 0.145 48);
   --accent-foreground: oklch(0.99 0.002 220);
   --fox: oklch(0.73 0.185 48);
-  --destructive: oklch(0.65 0.22 22);
+  --destructive: oklch(0.53 0.2 25);
   --destructive-foreground: oklch(0.99 0.002 248);
   --success: oklch(0.72 0.19 150);
   --success-foreground: oklch(0.13 0.02 264);
@@ -505,4 +505,11 @@ body::before {
   .progress-fill, .nex-eye, .nex-neutral, .nex-thinking, .nex-celebrating, .nex-encouraging, .nex-bubble { animation: none !important; }
   .mission-progress .game-fill, .mission-check, .mission-xp, .challenge-start, .challenge-start:hover { animation: none !important; transition: none !important; transform: none !important; }
   .mission-xp { display: none; }
+}
+
+/* Tutor Nex aberto em telas largas: a questão dá lugar ao painel em vez de ficar atrás dele. */
+@media (min-width: 80rem) {
+  main:has([data-tutor="open"]) {
+    padding-right: 25rem;
+  }
 }

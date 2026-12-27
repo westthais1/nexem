@@ -7,7 +7,15 @@ import { useFlashcards, useMarkCard, todaySP } from "@/hooks/use-flashcards";
 import { dailyCards, type DeckCard } from "@/lib/flashcards";
 
 /** Sessão curta de flashcards. O baralho é fixado na abertura para não mudar no meio. */
-export function FlashcardSession({ cards, onDone }: { cards: DeckCard[]; onDone?: () => void }) {
+export function FlashcardSession({
+  cards,
+  onDone,
+  doneLabel = "Voltar ao caderno",
+}: {
+  cards: DeckCard[];
+  onDone?: () => void;
+  doneLabel?: string;
+}) {
   const mark = useMarkCard();
   const [deck] = useState(cards);
   const [index, setIndex] = useState(0);
@@ -45,8 +53,8 @@ export function FlashcardSession({ cards, onDone }: { cards: DeckCard[]; onDone?
             : "Eles voltam daqui a alguns dias para fixar."}
         </p>
         {onDone && (
-          <Button variant="outline" className="mt-4" onClick={onDone}>
-            Voltar ao caderno
+          <Button className="mt-4" onClick={onDone}>
+            {doneLabel}
           </Button>
         )}
       </div>
@@ -62,9 +70,9 @@ export function FlashcardSession({ cards, onDone }: { cards: DeckCard[]; onDone?
       </div>
       <div
         aria-live="polite"
-        className="mt-3 flex min-h-36 flex-col justify-center rounded-xl border border-border bg-background p-5"
+        className="mt-3 flex min-h-44 flex-col justify-center rounded-2xl border-2 border-primary/25 bg-background p-5 text-center"
       >
-        <p className="font-medium leading-relaxed">{card.front}</p>
+        <p className="text-lg font-semibold leading-relaxed">{card.front}</p>
         {flipped && (
           <p className="mt-4 border-t border-border pt-4 leading-relaxed text-muted-foreground">
             {card.back}
@@ -76,18 +84,20 @@ export function FlashcardSession({ cards, onDone }: { cards: DeckCard[]; onDone?
           {error}
         </p>
       )}
-      <div className="mt-4 flex flex-wrap gap-3">
+      <div className="mt-4 grid gap-3 sm:flex sm:justify-center">
         {flipped ? (
           <>
-            <Button variant="outline" disabled={busy} onClick={() => void answer(false)}>
+            <Button size="lg" variant="outline" disabled={busy} onClick={() => void answer(false)}>
               <RotateCcw /> Não lembrei
             </Button>
-            <Button disabled={busy} onClick={() => void answer(true)}>
+            <Button size="lg" disabled={busy} onClick={() => void answer(true)}>
               {busy ? <Loader2 className="motion-safe:animate-spin" /> : <Check />} Lembrei
             </Button>
           </>
         ) : (
-          <Button onClick={() => setFlipped(true)}>Ver resposta</Button>
+          <Button size="lg" onClick={() => setFlipped(true)}>
+            Ver resposta
+          </Button>
         )}
       </div>
     </div>

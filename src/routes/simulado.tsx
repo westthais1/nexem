@@ -1,4 +1,5 @@
 import { NexMascot, NexSays, type NexMood } from '@/components/NexMascot';
+import { scrollContentTop } from "@/lib/scroll";
 import { useXp } from '@/hooks/use-xp';
 import { useCallback, useMemo, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
@@ -515,8 +516,7 @@ function BlockSession({
     setSelected(null);
     setConfirmed(false);
     setTutorOpen(false);
-    window.scrollTo({ top: 0, behavior: "smooth" });
-    document.querySelector("main")?.scrollTo({ top: 0, behavior: "smooth" });
+    scrollContentTop();
   }, []);
 
   if (questions.length === 0) {
@@ -832,6 +832,7 @@ function BlockSession({
         options={LETTERS.map((l) => `${l}) ${optionText(current, l)}`)}
         area={subject.label}
         explicacao={current.explicacao}
+        materia={current.materia}
         hintToken={hintToken}
       />
     </div>

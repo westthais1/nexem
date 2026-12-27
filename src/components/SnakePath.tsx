@@ -45,7 +45,7 @@ export function SnakePath({ nodes, className }: { nodes: SnakeNode[]; className?
           <div key={n.key} className="absolute left-1/2 flex w-40 -translate-x-1/2 flex-col items-center text-center" style={{ top: p.y - 36, marginLeft: p.x }}>
             {n.state === "active" && (
               <span className="mb-1 game-sway rounded-lg border border-primary/30 bg-card px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide text-primary shadow-sm">
-                Próximo desafio
+                Próxima etapa
               </span>
             )}
             <Button variant="ghost"
@@ -74,17 +74,17 @@ export function SnakePath({ nodes, className }: { nodes: SnakeNode[]; className?
 }
 
 /** Modal de recompensa com confete ao concluir um desafio. */
-export function RewardModal({ open, xp, title, onClose }: { open: boolean; xp: number; title: string; onClose: () => void }) {
+export function RewardModal({ open, xp, title, next, onClose }: { open: boolean; xp: number; title: string; next: string; onClose: () => void }) {
   if (!open) return null;
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-background/70 p-4 backdrop-blur-sm" onClick={onClose}>
       <ConfettiBurst />
       <div role="dialog" aria-modal className="relative w-full max-w-sm animate-scale-in rounded-3xl border border-border bg-card p-8 text-center shadow-xl" onClick={(e) => e.stopPropagation()}>
         <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-primary text-primary-foreground"><Star className="h-10 w-10 fill-current" /></div>
-        <h2 className="mt-4 font-display text-2xl font-bold">Desafio concluído!</h2>
+        <h2 className="mt-4 font-display text-2xl font-bold">Etapa conquistada!</h2>
         <p className="mt-1 text-sm text-muted-foreground">{title}</p>
-        <p className="mt-4 text-3xl font-bold text-primary">+{xp} XP 🪙</p>
-        <p className="mt-1 text-xs text-muted-foreground">A próxima etapa da trilha foi liberada.</p>
+        <p className="mt-4 text-3xl font-bold text-primary">+{xp} XP</p>
+        <p className="mt-1 text-xs text-muted-foreground">{next}</p>
         <button type="button" onClick={onClose} className="mt-6 w-full rounded-2xl border-b-4 border-primary/60 bg-primary py-3 font-bold text-primary-foreground transition-transform hover:-translate-y-0.5 active:translate-y-0.5">
           Continuar
         </button>

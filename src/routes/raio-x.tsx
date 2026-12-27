@@ -1,6 +1,11 @@
-import { useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
+import { ArrowRight, BookOpen, ChevronDown, Upload } from "lucide-react";
 
+import { Button } from "@/components/ui/button";
+import { useMaterialIndex } from "@/hooks/use-materials";
 import {
   COMPETENCIAS,
   MATERIAS,
@@ -9,28 +14,15 @@ import {
   TOP_PRIORIDADES,
   peso,
   type Materia,
+  type Topico,
 } from "@/lib/enem-frequencia";
-import { useQuery } from "@tanstack/react-query";
-import { useServerFn } from "@tanstack/react-start";
-import { getDashboardData } from "@/lib/stats.functions";
-import { AREA_INFO, areaOfMateria } from "@/lib/stats-areas";
 import { subjectOf } from "@/lib/mastery";
-
-type Prioridade = { slugs: Set<string>; area: string | null };
-const NO_PRIORITY: Prioridade = { slugs: new Set(), area: null };
-
-function isPriority(p: Prioridade, topico: string, materia: string): boolean {
-  const slug = subjectOf(`${topico} ${materia}`, null)?.slug;
-  if (slug && p.slugs.has(slug)) return true;
-  return p.area !== null && areaOfMateria(materia) === p.area;
-}
-
-function PriorityBadge() {
-  return <span className="ml-2 inline-flex shrink-0 items-center rounded-full border border-accent/50 bg-accent/15 px-2 py-0.5 text-[10px] font-semibold text-accent">Prioridade para você</span>;
-}
+import { coverageOf, slugsOfExamSubject, sureSubject, type MaterialRef } from "@/lib/material-match";
+import { getDashboardData } from "@/lib/stats.functions";
 
 export const Route = createFileRoute("/raio-x")({
-  validateSearch: (search: Record<string,unknown>): {subject?:string|undefined} => typeof search['subject']==='string' ? {subject:search['subject']} : {},
+  validateSearch: (search: Record<string, unknown>): { subject?: string | undefined } =>
+    typeof search["subject"] === "string" ? { subject: search["subject"] } : {},
   component: RaioXPage,
   head: () => ({
     meta: [
@@ -53,278 +45,378 @@ export const Route = createFileRoute("/raio-x")({
 });
 
 const AREAS = ["Todas", "Matemática", "Ciências da Natureza", "Ciências Humanas", "Linguagens"] as const;
+const EXAM_SUBJECTS = MATERIAS.map((m) => ({ nome: m.nome, slugs: slugsOfExamSubject(m.nome) }));
+const TOP_SUBJECTS = [...new Set(TOP_PRIORIDADES.map((t) => t.materia))];
 
-function barColor(p: number) {
-  if (p >= 20) return "from-primary to-accent";
-  if (p >= 10) return "from-accent to-accent/60";
-  return "from-muted-foreground/60 to-muted-foreground/30";
+const faixa = (t: Topico) => (t.min === t.max ? `${t.min}%` : `${t.min} a ${t.max}%`);
+
+/** Matéria fraca do estudante: só nas de matemática o assunto distingue uma trilha da outra. */
+function isWeak(weak: Set<string>, topico: string, materia: string) {
+  const slugs = slugsOfExamSubject(materia);
+  if (slugs.length === 1) return weak.has(slugs[0]!);
+  const slug = sureSubject(topico)?.slug;
+  return slug !== undefined && weak.has(slug);
 }
 
-function MateriaCard({ materia, prioridade }: { materia: Materia; prioridade: Prioridade }) {
-  const maior = Math.max(...materia.topicos.map(peso));
+function WeakBadge() {
   return (
-    <article className="rounded-2xl border border-border bg-card p-5 card-glow">
-      <div className="flex items-baseline justify-between gap-3">
-        <h3 className="text-base font-semibold text-foreground">{materia.nome}</h3>
-        <span className="rounded-full border border-border px-2.5 py-0.5 text-[11px] text-muted-foreground">
-          {materia.area}
-        </span>
-      </div>
-      {materia.resumo ? (
-        <p className="mt-1 text-xs text-muted-foreground">{materia.resumo}</p>
-      ) : null}
-
-      <ul className="mt-4 space-y-3">
-        {[...materia.topicos].sort((a, b) => peso(b) - peso(a)).map((t) => {
-          const p = peso(t);
-          const faixa = t.min === t.max ? `~${t.min}%` : `${t.min}–${t.max}%`;
-          return (
-            <li key={t.nome}>
-              <div className="flex items-baseline justify-between gap-3">
-                <p className="min-w-0 text-sm text-foreground">{t.nome}{isPriority(prioridade, t.nome, materia.nome) && <PriorityBadge />}</p>
-                <span className="shrink-0 text-xs font-medium text-muted-foreground">{faixa}</span>
-              </div>
-              <div className="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-secondary">
-                <div
-                  className={`h-full rounded-full bg-gradient-to-r ${barColor(p)}`}
-                  style={{ width: `${Math.max(6, Math.round((p / maior) * 100))}%` }}
-                />
-              </div>
-              {t.nota ? <p className="mt-1 text-[11px] text-primary">{t.nota}</p> : null}
-              <Link
-                to="/simulado"
-                search={{ subject: `${t.nome} ${materia.nome}` }}
-                className="mt-1.5 inline-flex items-center gap-1 rounded-md border border-primary/40 bg-primary/10 px-2.5 py-1 text-[11px] font-semibold text-foreground transition-colors hover:border-primary"
-              >
-                Treinar este assunto →
-              </Link>
-            </li>
-          );
-        })}
-      </ul>
-    </article>
+    <span className="inline-flex shrink-0 rounded-full bg-highlight px-2 py-0.5 text-xs font-semibold text-highlight-foreground">
+      Você erra mais aqui
+    </span>
   );
 }
 
 function RaioXPage() {
-  const {subject} = Route.useSearch();
-  const matched = subjectOf(subject ?? null,null);
-  const selectedArea = matched ? ({matematica:'Matemática',natureza:'Ciências da Natureza',humanas:'Ciências Humanas',linguagens:'Linguagens'} as const)[matched.track] : 'Todas';
-  const [area, setArea] = useState<(typeof AREAS)[number]>(selectedArea);
-  const materias = area === "Todas" ? MATERIAS : MATERIAS.filter((m) => m.area === area);
+  const { subject } = Route.useSearch();
+  const matched = subjectOf(subject ?? null, null);
+  const target = matched && EXAM_SUBJECTS.find((e) => e.slugs.includes(matched.slug))?.nome;
+  const [area, setArea] = useState<(typeof AREAS)[number]>("Todas");
   const dashFn = useServerFn(getDashboardData);
   const dash = useQuery({ queryKey: ["dashboard-data"], queryFn: () => dashFn(), staleTime: 30_000 });
-  const prioridade: Prioridade = dash.data
-    ? { slugs: new Set(dash.data.materiasFracas.map((m) => m.slug)), area: dash.data.areaMaisFraca?.key ?? null }
-    : NO_PRIORITY;
+  const weak = new Set(dash.data?.materiasFracas.map((m) => m.slug) ?? []);
+  const index = useMaterialIndex().data;
+  const coverage = new Map(
+    index ? coverageOf(EXAM_SUBJECTS, index).map((c) => [c.item.nome, c.material]) : [],
+  );
+  const materias = MATERIAS.filter((m) => area === "Todas" || m.area === area);
+  // Quem chega pelo link de uma matéria já cai nela, aberta.
+  const targetRef = useRef<HTMLDetailsElement>(null);
+  useEffect(() => {
+    if (target) targetRef.current?.scrollIntoView({ block: "start" });
+  }, [target]);
 
   return (
-    <main className="mx-auto w-full max-w-6xl px-4 py-8 md:px-8">
+    <main className="mx-auto w-full max-w-5xl space-y-10 px-4 py-6 sm:px-6 md:px-10 md:py-10">
       <header>
-        <p className="text-xs font-semibold uppercase tracking-widest text-primary">
-          Frequência histórica 2009–2024
+        <h1 className="text-3xl font-semibold">Raio-X do ENEM</h1>
+        <p className="mt-2 max-w-2xl text-pretty text-muted-foreground">
+          O que mais caiu de 2009 a 2024, matéria por matéria. Comece pelos primeiros de cada lista.
         </p>
-        <h1 className="mt-2 text-3xl font-semibold tracking-tight text-foreground md:text-4xl">
-          Raio-X do ENEM
-        </h1>
-        {matched && <p className="mt-2 text-sm font-semibold text-primary">Revisão do Desafio: {matched.label}</p>}
-        <p className="mt-3 max-w-3xl text-sm leading-relaxed text-muted-foreground">
-          O que realmente cai na prova, em ordem de peso. Estude de cima para baixo: os primeiros
-          itens rendem muito mais ponto por hora do que os últimos.
-        </p>
-        {dash.data && (dash.data.materiasFracas.length > 0 || dash.data.areaMaisFraca) && (
-          <div className="mt-4 flex flex-wrap items-center gap-3 rounded-xl border border-accent/40 bg-accent/5 p-4 text-sm">
-            <span className="text-foreground">
-              Seus pontos fracos: <strong>{[...dash.data.materiasFracas.map((m) => m.label), ...(dash.data.areaMaisFraca ? [AREA_INFO[dash.data.areaMaisFraca.key].name] : [])].filter((v, i, a) => a.indexOf(v) === i).join(", ")}</strong>. Os assuntos marcados como “Prioridade para você” combinam com eles.
-            </span>
-            <Link to="/estatisticas" className="font-semibold text-primary hover:underline">Ver minhas estatísticas →</Link>
-          </div>
-        )}
       </header>
 
-      {/* Como a prova funciona */}
-      <section className="mt-8 grid gap-4 md:grid-cols-2">
-        <div className="rounded-2xl border border-border bg-card p-6 card-glow">
-          <h2 className="text-lg font-semibold text-foreground">Como a prova é organizada</h2>
-          <ul className="mt-3 space-y-2 text-sm text-muted-foreground">
-            <li>
-              <span className="font-medium text-foreground">Dia 1 —</span> Linguagens (45q) + Ciências
-              Humanas (45q) + Redação
-            </li>
-            <li>
-              <span className="font-medium text-foreground">Dia 2 —</span> Ciências da Natureza (45q) +
-              Matemática (45q)
-            </li>
-          </ul>
-        </div>
+      {index && <CoverageSummary coverage={coverage} />}
 
-        <div className="rounded-2xl border border-primary/40 bg-card p-6 card-glow">
-          <h2 className="text-lg font-semibold text-foreground">Sua nota é TRI, não acertos ÷ total</h2>
-          <ul className="mt-3 space-y-2 text-sm text-muted-foreground">
-            <li>• Questões difíceis valem mais que fáceis.</li>
-            <li>• Acertar difícil e errar fácil é lido como chute — e penaliza sua nota.</li>
-            <li>
-              • Blocos de acertos seguidos valem mais que o mesmo número de acertos espalhados
-              (“ilhas de acerto”).
-            </li>
-          </ul>
-          <Link
-            to="/estatisticas"
-            className="mt-4 inline-flex items-center gap-2 rounded-lg border border-primary/40 bg-primary/10 px-4 py-2 text-sm font-semibold text-foreground transition-colors hover:border-primary"
-          >
-            Ver minha estimativa TRI
-          </Link>
-        </div>
-      </section>
-
-      {/* Top prioridades */}
-      <section className="mt-8">
-        <h2 className="text-lg font-semibold text-foreground">Top 10 do ponto por hora</h2>
+      <section aria-labelledby="top-titulo">
+        <h2 id="top-titulo" className="text-xl font-semibold">
+          Os 10 assuntos de maior peso
+        </h2>
         <p className="mt-1 text-sm text-muted-foreground">
-          Os assuntos com maior frequência média em toda a prova. Comece por aqui.
+          A porcentagem é a parte das questões daquela matéria.
         </p>
-        <ol className="mt-4 grid gap-2 sm:grid-cols-2">
+        <ol className="mt-4 divide-y divide-border overflow-hidden rounded-2xl border border-border bg-card">
           {TOP_PRIORIDADES.map((t, i) => (
             <li
               key={`${t.materia}-${t.nome}`}
-              className="flex items-center gap-3 rounded-xl border border-border bg-card px-4 py-3"
+              className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 sm:flex-nowrap"
             >
-              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-primary/15 text-xs font-semibold text-primary">
+              <span className="w-6 shrink-0 text-center font-display text-lg font-bold tabular-nums text-primary">
                 {i + 1}
               </span>
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-medium text-foreground">{t.nome}{isPriority(prioridade, t.nome, t.materia) && <PriorityBadge />}</p>
-                <p className="truncate text-xs text-muted-foreground">{t.materia}</p>
+              <div className="min-w-0 flex-1 basis-3/5">
+                <p className="font-semibold leading-snug">{t.nome}</p>
+                <p className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
+                  {t.materia} · {faixa(t)}
+                  {isWeak(weak, t.nome, t.materia) && <WeakBadge />}
+                </p>
               </div>
-              <span className="shrink-0 text-sm font-semibold text-foreground">
-                ~{Math.round(peso(t))}%
-              </span>
-              <Link
-                to="/simulado"
-                search={{ subject: `${t.nome} ${t.materia}` }}
-                className="shrink-0 rounded-md border border-primary/40 bg-primary/10 px-2.5 py-1 text-xs font-semibold text-foreground transition-colors hover:border-primary"
-              >
-                Treinar
-              </Link>
+              <TopicAction topico={t.nome} materia={t.materia} material={coverage.get(t.materia)} />
             </li>
           ))}
         </ol>
       </section>
 
-      {/* Filtro por área */}
-      <section className="mt-10">
-        <div className="flex flex-wrap gap-2">
+      <section aria-labelledby="materias-titulo">
+        <h2 id="materias-titulo" className="text-xl font-semibold">
+          Todas as matérias
+        </h2>
+        <div role="group" aria-label="Filtrar por área" className="mt-4 flex flex-wrap gap-2">
           {AREAS.map((a) => (
             <button
               key={a}
+              type="button"
+              aria-pressed={area === a}
               onClick={() => setArea(a)}
-              className={`rounded-full border px-4 py-1.5 text-sm transition-colors ${
-                area === a
-                  ? "border-primary bg-primary/15 font-semibold text-foreground"
-                  : "border-border bg-card text-muted-foreground hover:border-primary/40 hover:text-foreground"
-              }`}
+              className="min-h-11 rounded-full border-2 border-primary/25 bg-card px-4 text-sm font-semibold transition-colors hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-primary-foreground"
             >
               {a}
             </button>
           ))}
         </div>
-
-        <div className="mt-5 grid gap-4 lg:grid-cols-2">
+        <div className="mt-4 space-y-3">
           {materias.map((m) => (
-            <MateriaCard key={m.nome} materia={m} prioridade={prioridade} />
+            <Fold
+              key={m.nome}
+              innerRef={m.nome === target ? targetRef : undefined}
+              open={m.nome === target}
+              title={m.nome}
+              aside={
+                coverage.get(m.nome) ? (
+                  <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary">
+                    <BookOpen aria-hidden="true" className="h-4 w-4" /> Com material
+                  </span>
+                ) : null
+              }
+            >
+              <Topics materia={m} weak={weak} material={coverage.get(m.nome)} />
+            </Fold>
           ))}
         </div>
       </section>
 
-      {/* Redação */}
-      <section className="mt-10 grid gap-4 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
-        <div className="rounded-2xl border border-border bg-card p-6 card-glow">
-          <h2 className="text-lg font-semibold text-foreground">Redação: 1000 pontos em 5 competências</h2>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Cada competência vale 200. Fuga total do tema ou zero em qualquer competência zera a
-            redação inteira.
-          </p>
-          <ul className="mt-4 space-y-3">
-            {COMPETENCIAS.map((c) => (
-              <li key={c.n} className="flex gap-3">
-                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-accent/15 text-xs font-semibold text-accent">
-                  C{c.n}
-                </span>
-                <div>
-                  <p className="text-sm font-medium text-foreground">{c.titulo}</p>
-                  <p className="text-xs text-muted-foreground">{c.desc}</p>
-                </div>
+      <section aria-labelledby="prova-titulo">
+        <h2 id="prova-titulo" className="text-xl font-semibold">
+          Como a prova funciona
+        </h2>
+        <div className="mt-4 space-y-3">
+          <Fold title="Os dois dias">
+            <ul className="space-y-2 text-sm">
+              <li>
+                <strong>Dia 1:</strong> Linguagens (45 questões), Ciências Humanas (45) e Redação.
+              </li>
+              <li>
+                <strong>Dia 2:</strong> Ciências da Natureza (45) e Matemática (45).
+              </li>
+            </ul>
+          </Fold>
+          <Fold title="A nota é TRI, não uma conta de acertos">
+            <ul className="list-disc space-y-2 pl-5 text-sm">
+              <li>Questões difíceis valem mais que fáceis.</li>
+              <li>Acertar difícil e errar fácil é lido como chute e reduz sua nota.</li>
+              <li>Uma sequência coerente de acertos vale mais que os mesmos acertos espalhados.</li>
+            </ul>
+            <Button asChild variant="outline" className="mt-4">
+              <Link to="/estatisticas">
+                Ver minha nota estimada <ArrowRight />
+              </Link>
+            </Button>
+          </Fold>
+          <Fold title="Redação: 1000 pontos em 5 competências">
+            <Essay />
+          </Fold>
+        </div>
+      </section>
+    </main>
+  );
+}
+
+/** O que o estudante já tem enviado e, entre as matérias de maior peso, o que ainda falta. */
+function CoverageSummary({ coverage }: { coverage: Map<string, MaterialRef | null> }) {
+  const has = [...coverage].flatMap(([nome, m]) => (m ? [{ nome, id: m.id }] : []));
+  const missing = TOP_SUBJECTS.filter((s) => !coverage.get(s));
+  return (
+    <section
+      aria-labelledby="cobertura-titulo"
+      className="flex flex-col gap-5 rounded-3xl bg-secondary p-5 sm:flex-row sm:items-center sm:p-7"
+    >
+      <div className="min-w-0 flex-1">
+        <h2 id="cobertura-titulo" className="text-xl font-semibold">
+          {has.length === 0
+            ? "Seus materiais ainda não cobrem a prova"
+            : `Você já tem material de ${has.length} das ${EXAM_SUBJECTS.length} matérias`}
+        </h2>
+        {has.length > 0 && (
+          <ul className="mt-3 flex flex-wrap gap-2">
+            {has.map((h) => (
+              <li key={h.nome}>
+                <Link
+                  to="/materiais"
+                  search={{ material: h.id, secao: "resumo" }}
+                  className="inline-flex min-h-10 items-center gap-2 rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                >
+                  <BookOpen aria-hidden="true" className="h-4 w-4" /> {h.nome}
+                </Link>
               </li>
             ))}
           </ul>
-          <div className="mt-5 rounded-xl border border-border bg-background/40 p-4">
-            <p className="text-sm font-medium text-foreground">Estrutura que funciona (4–5 parágrafos)</p>
-            <ol className="mt-2 space-y-1 text-xs text-muted-foreground">
-              <li>1. Introdução: contextualização + tese com os 2 argumentos.</li>
-              <li>2. Desenvolvimento 1: argumento + repertório + conclusão parcial.</li>
-              <li>3. Desenvolvimento 2: argumento + repertório + conclusão parcial.</li>
-              <li>4. Conclusão: retomada da tese + proposta de intervenção completa.</li>
-            </ol>
-          </div>
-          <Link
-            to="/redacao"
-            className="mt-5 inline-flex items-center gap-2 rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground transition-all hover:bg-primary/90"
-          >
-            Treinar redação agora
+        )}
+        <p className="mt-3 text-sm">
+          {missing.length > 0 ? (
+            <>
+              <strong>Falta, entre as de maior peso:</strong> {missing.join(", ")}.
+            </>
+          ) : (
+            "Todas as matérias de maior peso já estão cobertas."
+          )}
+        </p>
+      </div>
+      {missing.length > 0 && (
+        <Button asChild size="lg" className="shrink-0">
+          <Link to="/materiais">
+            <Upload /> Enviar material
           </Link>
-        </div>
+        </Button>
+      )}
+    </section>
+  );
+}
 
-        <div className="space-y-4">
-          <div className="rounded-2xl border border-border bg-card p-6">
-            <h3 className="text-sm font-semibold text-foreground">Temas já usados (não se repetem)</h3>
-            <ul className="mt-3 space-y-1.5 text-xs text-muted-foreground">
-              {TEMAS_RECENTES.map((t) => (
-                <li key={t.ano} className="flex gap-2">
-                  <span className="w-10 shrink-0 font-medium text-foreground">{t.ano}</span>
-                  <span className="min-w-0">{t.tema}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-          <div className="rounded-2xl border border-accent/40 bg-card p-6">
-            <h3 className="text-sm font-semibold text-foreground">Temas quentes ainda não cobrados</h3>
-            <div className="mt-3 flex flex-wrap gap-2">
-              {TEMAS_QUENTES.map((t) => (
-                <span
-                  key={t}
-                  className="rounded-full border border-accent/40 bg-accent/10 px-3 py-1 text-xs text-foreground"
-                >
-                  {t}
-                </span>
-              ))}
-            </div>
-            <p className="mt-3 text-xs text-muted-foreground">
-              O padrão do INEP é problema social estrutural brasileiro: desigualdade, grupos
-              invisibilizados, direitos humanos, meio ambiente, saúde e educação.
-            </p>
-          </div>
-        </div>
-      </section>
-
-      <section className="mt-10 rounded-2xl border border-border bg-card p-6">
-        <h2 className="text-lg font-semibold text-foreground">Como transformar isso em estudo</h2>
-        <ul className="mt-3 space-y-2 text-sm text-muted-foreground">
-          <li>
-            • Interpretação de texto (~34–48% de Linguagens) é o item mais rentável de toda a prova:
-            treine leitura todos os dias, mesmo em dias de exatas.
-          </li>
-          <li>• Em Matemática, Geometria + proporção já cobrem quase metade das questões.</li>
-          <li>• Em Natureza, priorize Mecânica, Eletricidade, Físico-Química e Ecologia.</li>
-          <li>• Em Humanas, Contemporânea, Brasil Colônia/Império, Meio ambiente e Mundo do trabalho.</li>
-          <li>• Gramática pura (~2%) é o pior custo-benefício: deixe por último.</li>
-        </ul>
+function TopicAction({
+  topico,
+  materia,
+  material,
+}: {
+  topico: string;
+  materia: string;
+  material: MaterialRef | null | undefined;
+}) {
+  return (
+    <Button asChild variant={material ? "default" : "outline"} className="ml-10 sm:ml-0 sm:w-36">
+      {material ? (
+        <Link
+          to="/materiais"
+          search={{ material: material.id, secao: "resumo" }}
+          aria-label={`Abrir seu material de ${materia}: ${material.title}`}
+        >
+          <BookOpen /> Seu resumo
+        </Link>
+      ) : (
         <Link
           to="/simulado"
-          className="mt-5 inline-flex items-center gap-2 rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground transition-all hover:bg-primary/90"
+          search={{ subject: `${topico} ${materia}` }}
+          aria-label={`Treinar ${topico}`}
         >
-          Praticar no Treine com Tutor Nex
+          Treinar
         </Link>
-      </section>
-    </main>
+      )}
+    </Button>
+  );
+}
+
+function Fold({
+  title,
+  aside,
+  open,
+  innerRef,
+  children,
+}: {
+  title: string;
+  aside?: ReactNode;
+  open?: boolean;
+  innerRef?: React.Ref<HTMLDetailsElement> | undefined;
+  children: ReactNode;
+}) {
+  return (
+    <details
+      ref={innerRef}
+      open={open}
+      className="group scroll-mt-4 rounded-2xl border border-border bg-card"
+    >
+      <summary className="flex min-h-14 cursor-pointer list-none items-center gap-3 rounded-2xl px-5 py-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
+        <h3 className="min-w-0 flex-1 text-lg font-semibold">{title}</h3>
+        {aside}
+        <ChevronDown
+          aria-hidden="true"
+          className="h-5 w-5 shrink-0 text-primary transition-transform group-open:rotate-180"
+        />
+      </summary>
+      <div className="px-5 pb-6">{children}</div>
+    </details>
+  );
+}
+
+function Topics({
+  materia,
+  weak,
+  material,
+}: {
+  materia: Materia;
+  weak: Set<string>;
+  material: MaterialRef | null | undefined;
+}) {
+  const topics = [...materia.topicos].sort((a, b) => peso(b) - peso(a));
+  const max = peso(topics[0]!);
+  return (
+    <>
+      {materia.resumo && <p className="text-sm text-muted-foreground">{materia.resumo}</p>}
+      <ul className="mt-4 space-y-4">
+        {topics.map((t) => (
+          <li key={t.nome}>
+            <div className="flex items-baseline justify-between gap-3 text-sm">
+              <span className="flex min-w-0 flex-wrap items-center gap-2 font-medium">
+                <Link
+                  to="/simulado"
+                  search={{ subject: `${t.nome} ${materia.nome}` }}
+                  className="underline decoration-primary/30 underline-offset-4 hover:decoration-primary"
+                >
+                  {t.nome}
+                </Link>
+                {/* Só repete o aviso onde ele separa um assunto do outro. */}
+                {materia.nome === "Matemática" && isWeak(weak, t.nome, materia.nome) && <WeakBadge />}
+              </span>
+              <span className="shrink-0 tabular-nums text-muted-foreground">{faixa(t)}</span>
+            </div>
+            <div aria-hidden="true" className="mt-1.5 h-2 overflow-hidden rounded-full bg-secondary">
+              <div
+                className="h-full rounded-full bg-primary"
+                style={{ width: `${Math.max(4, Math.round((peso(t) / max) * 100))}%` }}
+              />
+            </div>
+            {t.nota && <p className="mt-1 text-xs text-muted-foreground">{t.nota}</p>}
+          </li>
+        ))}
+      </ul>
+      {material && (
+        <Button asChild className="mt-5 h-auto min-h-10 max-w-full whitespace-normal py-2 text-left">
+          <Link to="/materiais" search={{ material: material.id, secao: "resumo" }}>
+            <BookOpen /> <span className="min-w-0 break-words">Abrir seu material: {material.title}</span>
+          </Link>
+        </Button>
+      )}
+    </>
+  );
+}
+
+function Essay() {
+  return (
+    <div className="space-y-6 text-sm">
+      <p className="text-muted-foreground">
+        Cada competência vale 200 pontos. Fuga total do tema zera a redação inteira.
+      </p>
+      <ol className="space-y-3">
+        {COMPETENCIAS.map((c) => (
+          <li key={c.n}>
+            <strong>
+              {c.n}. {c.titulo}.
+            </strong>{" "}
+            {c.desc}
+          </li>
+        ))}
+      </ol>
+      <div>
+        <h4 className="font-semibold">Estrutura em 4 ou 5 parágrafos</h4>
+        <ol className="mt-2 list-decimal space-y-1 pl-5">
+          <li>Introdução: contexto e tese com os dois argumentos.</li>
+          <li>Desenvolvimento 1: argumento, repertório e conclusão parcial.</li>
+          <li>Desenvolvimento 2: argumento, repertório e conclusão parcial.</li>
+          <li>Conclusão: retomada da tese e proposta de intervenção completa.</li>
+        </ol>
+      </div>
+      <div className="grid gap-6 md:grid-cols-2">
+        <div>
+          <h4 className="font-semibold">Temas que já caíram</h4>
+          <ul className="mt-2 space-y-1">
+            {[...TEMAS_RECENTES].reverse().map((t) => (
+              <li key={t.ano} className="flex gap-3">
+                <span className="w-10 shrink-0 tabular-nums text-muted-foreground">{t.ano}</span>
+                {t.tema}
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div>
+          <h4 className="font-semibold">Bons temas para treinar</h4>
+          <ul className="mt-2 space-y-1">
+            {TEMAS_QUENTES.map((t) => (
+              <li key={t}>{t}</li>
+            ))}
+          </ul>
+        </div>
+      </div>
+      <Button asChild>
+        <Link to="/redacao">
+          Treinar redação <ArrowRight />
+        </Link>
+      </Button>
+    </div>
   );
 }

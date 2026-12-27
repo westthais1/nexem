@@ -1,14 +1,18 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
-
 import { useQuery } from "@tanstack/react-query";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { Loader2 } from "lucide-react";
+import { ArrowRight, ChevronDown, Loader2, RotateCcw } from "lucide-react";
+import type { ReactNode } from "react";
 
+import { NexMascot } from "@/components/NexMascot";
 import { TriSimulator } from "@/components/TriSimulator";
-import { getStudentStats } from "@/lib/stats.functions";
+import { Button } from "@/components/ui/button";
+import { useMaterialIndex } from "@/hooks/use-materials";
+import { useSubscription } from "@/hooks/use-subscription";
+import { SUBJECT_BY_SLUG } from "@/lib/mastery";
+import { pickWeakest } from "@/lib/next-steps";
+import { getStudentStats, type StudentStats } from "@/lib/stats.functions";
 import { AREA_INFO } from "@/lib/stats-areas";
-import { getTriEstimate } from "@/lib/tri.functions";
-import { GameOverview } from '@/components/GameProgress';
 
 export const Route = createFileRoute("/estatisticas")({
   head: () => ({
@@ -24,195 +28,242 @@ export const Route = createFileRoute("/estatisticas")({
   component: EstatisticasPage,
 });
 
+const fmt = (n: number) => n.toLocaleString("pt-BR");
+const many = (n: number, one: string, more: string) => `${fmt(n)} ${n === 1 ? one : more}`;
+const card = "rounded-2xl border border-border bg-card p-5 sm:p-7";
+
 function EstatisticasPage() {
   const statsFn = useServerFn(getStudentStats);
-  const triFn = useServerFn(getTriEstimate);
   const stats = useQuery({ queryKey: ["student-stats"], queryFn: () => statsFn(), retry: false });
-  const tri = useQuery({ queryKey: ["tri-estimate"], queryFn: () => triFn(), retry: false });
   const d = stats.data;
-  const temTri = tri.data && tri.data.status !== "sem_dados";
-  const notaTri = temTri ? tri.data?.nota ?? null : null;
-  const gap = notaTri != null && d?.notaAlvo != null ? d.notaAlvo - notaTri : null;
-  const fmt = (n: number) => n.toLocaleString("pt-BR");
-
-  const cards = [
-    { label: "Nota TRI estimada", value: notaTri != null ? fmt(notaTri) : "—", hint: d?.notaAlvo != null ? `Meta: ${fmt(d.notaAlvo)}${gap != null ? (gap > 0 ? ` · faltam ${fmt(gap)}` : " · meta atingida!") : ""}` : "Defina sua meta no perfil", to: "/perfil" as const, cta: "Ajustar meta" },
-    { label: "Questões resolvidas", value: d ? fmt(d.questoesResolvidas) : "—", to: "/desafio" as const, cta: "Responder mais" },
-    { label: "Dias de estudo", value: d ? fmt(d.diasDeEstudo) : "—", to: "/desafio" as const, cta: "Estudar hoje" },
-    { label: "Redações corrigidas", value: d ? fmt(d.redacoesCorrigidas) : "—", hint: d?.mediaRedacoes != null ? `Média: ${fmt(d.mediaRedacoes)}` : undefined, to: "/redacao" as const, cta: "Ver redações" },
-    { label: "Provas completas feitas", value: d ? fmt(d.provasFeitas) : "—", hint: d?.ultimaProva ? `Última: ${fmt(d.ultimaProva.nota)} (${d.ultimaProva.acertos}/${d.ultimaProva.total})` : undefined, to: "/prova" as const, cta: "Provas anteriores" },
-  ];
-
-  const serie = tri.data?.serieSemanal ?? [];
 
   return (
-    <main className="flex-1 overflow-y-auto">
-      <div className="mx-auto max-w-6xl px-6 py-8 md:px-10 md:py-12">
+    <main className="w-full flex-1">
+      <div className="mx-auto max-w-5xl space-y-5 px-4 py-6 sm:px-6 md:px-10 md:py-10">
         <header>
-          <span className="text-xs font-medium uppercase tracking-wider text-primary">Estatísticas</span>
-          <h1 className="mt-2 text-3xl font-semibold text-foreground">Seu desempenho em detalhes</h1>
-          <p className="mt-2 max-w-xl text-muted-foreground">
-            Números reais da sua conta: questões, redações e provas que você já fez.
-          </p>
+          <h1 className="text-3xl font-semibold">Seu desempenho</h1>
+          {d && d.questoesResolvidas > 0 && (
+            <p className="mt-2 text-muted-foreground">
+              {[
+                many(d.questoesResolvidas, "questão respondida", "questões respondidas"),
+                many(d.diasDeEstudo, "dia de estudo", "dias de estudo"),
+                d.redacoesCorrigidas > 0 &&
+                  many(d.redacoesCorrigidas, "redação corrigida", "redações corrigidas"),
+                d.provasFeitas > 0 && many(d.provasFeitas, "prova completa", "provas completas"),
+              ]
+                .filter(Boolean)
+                .join(" · ")}
+            </p>
+          )}
         </header>
 
-        {stats.isError && (
-          <p className="mt-6 rounded-xl border border-destructive/50 bg-destructive/10 p-4 text-sm text-foreground">
-            Não foi possível carregar suas estatísticas. Atualize a página para tentar de novo.
+        {stats.isPending && (
+          <p role="status" className="flex items-center gap-2 text-muted-foreground">
+            <Loader2 className="h-4 w-4 motion-safe:animate-spin" /> Somando suas respostas…
           </p>
         )}
-
-        <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-5">
-          {cards.map((stat) => (
-            <div key={stat.label} className="rounded-2xl border border-border bg-card p-5 card-glow">
-              <p className="text-xs text-muted-foreground">{stat.label}</p>
-              <p className="mt-2 text-2xl font-semibold text-foreground">
-                {stats.isPending && stat.label !== "Nota TRI estimada" ? <Loader2 className="h-5 w-5 animate-spin text-primary" /> : stat.value}
-              </p>
-              {stat.hint && <p className="mt-1 text-xs text-muted-foreground">{stat.hint}</p>}
-              <Link to={stat.to} className="mt-2 inline-flex text-xs font-semibold text-primary hover:underline">{stat.cta} →</Link>
-            </div>
-          ))}
-        </div>
-
-        <TriSimulator />
-        <GameOverview compact/>
-
-        <section className="mt-6 rounded-2xl border border-border bg-card p-6 card-glow">
-          <h2 className="text-lg font-semibold text-foreground">Acertos por área</h2>
-          {d && d.questoesResolvidas === 0 ? (
-            <EmptyState text="Responda questões no Desafio Diário para ver seus acertos por área." />
-          ) : (
-            <div className="mt-5 space-y-5">
-              {(d?.areas ?? []).map((area) => {
-                const info = AREA_INFO[area.key];
-                return (
-                  <div key={area.key}>
-                    <div className="flex items-center justify-between gap-3 text-sm">
-                      <span className="font-medium text-foreground">{info.name}</span>
-                      <span className="flex items-center gap-3">
-                        <span className="text-muted-foreground">
-                          {area.pct != null ? `${area.pct}% · ${area.acertos}/${area.total}` : "Sem questões ainda"}
-                        </span>
-                        <Link
-                          to="/simulado"
-                          search={{ subject: info.subject }}
-                          className="rounded-md border border-primary/40 bg-primary/10 px-2.5 py-1 text-xs font-semibold text-foreground transition-colors hover:border-primary"
-                        >
-                          Treinar este assunto
-                        </Link>
-                      </span>
-                    </div>
-                    <div className="mt-2 h-2.5 w-full overflow-hidden rounded-full bg-secondary">
-                      <div className="h-full rounded-full bg-gradient-to-r from-primary to-accent" style={{ width: `${area.pct ?? 0}%` }} />
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          )}
-        </section>
-
-        <section className="mt-6 grid gap-6 lg:grid-cols-2">
-          <div className="rounded-2xl border border-border bg-card p-6 card-glow">
-            <h2 className="text-lg font-semibold text-foreground">Última nota por área</h2>
-            <p className="mt-1 text-sm text-muted-foreground">Da sua prova completa mais recente em cada área.</p>
-            {d && Object.keys(d.ultimaPorArea).length === 0 ? (
-              <p className="mt-5 text-sm text-muted-foreground">
-                Termine uma Prova Completa para ver sua nota em cada área.{" "}
-                <Link to="/full-simulado" className="font-semibold text-primary hover:underline">Fazer uma prova →</Link>
-              </p>
-            ) : (
-              <ul className="mt-5 space-y-3">
-                {(["linguagens", "humanas", "natureza", "matematica"] as const).map((k) => {
-                  const v = d?.ultimaPorArea[k];
-                  return (
-                    <li key={k} className="flex items-center justify-between rounded-xl border border-border bg-background/40 px-4 py-3 text-sm">
-                      <span className="font-medium text-foreground">{AREA_INFO[k].name}</span>
-                      <span className="flex items-center gap-3 text-muted-foreground">
-                        {v ? <><span><span className="font-semibold text-foreground">{fmt(v.nota)}</span> · {v.acertos}/{v.total}</span><Link to="/prova" className="text-xs font-semibold text-primary hover:underline">Ver provas</Link></> : "—"}
-                      </span>
-                    </li>
-                  );
-                })}
-              </ul>
-            )}
+        {stats.isError && (
+          <div role="alert" className={card}>
+            <p>Não conseguimos carregar suas estatísticas.</p>
+            <Button className="mt-4" onClick={() => void stats.refetch()}>
+              <RotateCcw /> Tentar de novo
+            </Button>
           </div>
-
-          <div className="rounded-2xl border border-border bg-card p-6 card-glow">
-            <h2 className="text-lg font-semibold text-foreground">Redação por competência</h2>
-            {d && !d.competencias ? (
-              <p className="mt-5 text-sm text-muted-foreground">Corrija sua primeira redação para ver a média por competência. <Link to="/redacao" className="font-semibold text-primary hover:underline">Escrever uma redação →</Link></p>
-            ) : (
+        )}
+        {d && (
+          <>
+            <NextFocus d={d} />
+            {d.questoesResolvidas > 0 && (
               <>
-                <ul className="mt-5 space-y-3">
-                  {(["c1", "c2", "c3", "c4", "c5"] as const).map((k, i) => {
-                    const v = d?.competencias?.[k] ?? 0;
-                    return (
-                      <li key={k}>
-                        <div className="flex justify-between text-sm">
-                          <Link to="/guia-enem" className="text-foreground hover:text-primary hover:underline" title="Como esta competência é avaliada">Competência {i + 1}</Link>
-                          <span className="text-muted-foreground">{v}/200</span>
-                        </div>
-                        <div className="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-secondary">
-                          <div className="h-full rounded-full bg-gradient-to-r from-primary to-accent" style={{ width: `${(v / 200) * 100}%` }} />
-                        </div>
-                      </li>
-                    );
-                  })}
-                </ul>
-                <p className="mt-6 text-xs font-medium uppercase tracking-wider text-muted-foreground">Nota das redações ao longo do tempo</p>
-                <div className="mt-3 flex items-end gap-2" style={{ height: "96px" }}>
-                  {(d?.redacoesSerie ?? []).map((r, i) => (
-                    <div key={i} className="flex flex-1 flex-col items-center justify-end" title={`${new Date(r.data).toLocaleDateString("pt-BR")}: ${r.nota}`} style={{ height: "100%" }}>
-                      <div className="w-full max-w-[28px] rounded-t-md bg-gradient-to-t from-accent/40 to-accent" style={{ height: `${Math.max(4, (r.nota / 1000) * 100)}%` }} />
-                    </div>
-                  ))}
-                </div>
+                <TriSimulator notaAlvo={d.notaAlvo} />
+                <Areas d={d} />
               </>
             )}
-          </div>
-        </section>
-
-        <section className="mt-6 rounded-2xl border border-border bg-card p-6 card-glow">
-          <h2 className="text-lg font-semibold text-foreground">Evolução semanal</h2>
-          <p className="mt-1 text-sm text-muted-foreground">Nota TRI estimada ao fim de cada um dos últimos 7 dias.</p>
-          {tri.data && !temTri ? (
-            <EmptyState text="Responda questões no Desafio Diário para acompanhar sua evolução." />
-          ) : (
-            <div className="mt-6 flex items-end gap-3">
-              {serie.map((p) => {
-                const vazio = p.tentativas === 0 || p.nota == null;
-                return (
-                  <div key={p.dia} className="flex flex-1 flex-col items-center gap-2">
-                    <div className="flex w-full items-end justify-center" style={{ height: "160px" }}>
-                      <div
-                        className={`w-full max-w-[48px] rounded-t-lg ${vazio ? "border border-dashed border-border bg-transparent" : "bg-gradient-to-t from-primary/40 to-primary"}`}
-                        style={{ height: vazio ? "4%" : `${Math.max(4, ((p.nota ?? 0) / 1000) * 100)}%` }}
-                      />
-                    </div>
-                    <span className="text-xs text-muted-foreground">
-                      {new Date(`${p.dia}T12:00:00Z`).toLocaleDateString("pt-BR", { weekday: "short" })}
-                    </span>
-                    <span className="text-xs font-medium text-foreground">{vazio ? "—" : p.nota}</span>
-                  </div>
-                );
-              })}
+            <div className="grid gap-5 lg:grid-cols-2">
+              <Essays d={d} />
+              <Exams d={d} />
             </div>
-          )}
-        </section>
+          </>
+        )}
       </div>
     </main>
   );
 }
 
-function EmptyState({ text }: { text: string }) {
+/** Uma única recomendação no topo: a área com menor acerto e o melhor lugar para estudá-la. */
+function NextFocus({ d }: { d: StudentStats }) {
+  const { isPremium } = useSubscription();
+  const materials = useMaterialIndex().data ?? [];
+  const weak = pickWeakest(d.areas);
+  const material =
+    weak &&
+    materials.find(
+      (m) => !m.concluido && m.subjects.some((s) => SUBJECT_BY_SLUG.get(s)?.track === weak.key),
+    );
+  const name = weak && AREA_INFO[weak.key].name;
   return (
-    <div className="mt-5 flex flex-col items-start gap-3 rounded-xl border border-dashed border-border bg-background/40 p-5">
-      <p className="text-sm text-muted-foreground">{text}</p>
-      <Link to="/desafio" className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90">
-        Ir para o Desafio Diário
+    <section className="flex flex-col gap-5 rounded-3xl bg-primary p-5 text-primary-foreground sm:flex-row sm:items-center sm:p-7">
+      <NexMascot mood={weak ? "thinking" : "neutral"} size={80} />
+      <div className="min-w-0 flex-1">
+        <h2 className="text-balance text-2xl font-bold leading-tight">
+          {weak ? `Seu próximo ganho está em ${name}` : "Seus números começam no primeiro desafio"}
+        </h2>
+        <p className="mt-1 text-primary-foreground/85">
+          {weak
+            ? `É a área com menos acertos até aqui: ${weak.acertos} de ${weak.total}.`
+            : "Dez questões já mostram por onde começar."}
+        </p>
+      </div>
+      <Button
+        asChild
+        size="lg"
+        className="h-auto min-h-12 whitespace-normal bg-background py-2 text-primary shadow-none hover:bg-background/90"
+      >
+        {!weak ? (
+          <Link to="/desafio">
+            Fazer o desafio <ArrowRight />
+          </Link>
+        ) : material ? (
+          <Link
+            to="/materiais"
+            search={{ material: material.id, secao: material.proximo.secao, etapa: material.proximo.etapa }}
+          >
+            Estudar pelo seu material <ArrowRight />
+          </Link>
+        ) : isPremium ? (
+          <Link to="/simulado" search={{ subject: AREA_INFO[weak.key].subject }}>
+            Treinar agora <ArrowRight />
+          </Link>
+        ) : (
+          <Link to="/raio-x" search={{ subject: AREA_INFO[weak.key].subject }}>
+            Ver o que mais cai <ArrowRight />
+          </Link>
+        )}
+      </Button>
+    </section>
+  );
+}
+
+function Bar({ label, value, detail }: { label: ReactNode; value: number; detail: string }) {
+  return (
+    <li>
+      <div className="flex items-baseline justify-between gap-3 text-sm">
+        <span className="font-medium">{label}</span>
+        <span className="shrink-0 tabular-nums text-muted-foreground">{detail}</span>
+      </div>
+      <div aria-hidden="true" className="mt-1.5 h-2.5 overflow-hidden rounded-full bg-secondary">
+        <div className="h-full rounded-full bg-primary" style={{ width: `${value}%` }} />
+      </div>
+    </li>
+  );
+}
+
+function Areas({ d }: { d: StudentStats }) {
+  return (
+    <section className={card}>
+      <h2 className="text-xl font-semibold">Acertos por área</h2>
+      <ul className="mt-5 grid gap-x-10 gap-y-5 md:grid-cols-2">
+        {d.areas.map((a) => (
+          <Bar
+            key={a.key}
+            label={AREA_INFO[a.key].name}
+            value={a.pct ?? 0}
+            detail={a.pct === null ? "Sem respostas" : `${a.pct}% · ${a.acertos} de ${a.total}`}
+          />
+        ))}
+      </ul>
+      <Link
+        to="/perfil"
+        className="mt-5 inline-flex min-h-11 items-center gap-2 font-semibold text-primary underline-offset-4 hover:underline"
+      >
+        Ver matéria por matéria <ArrowRight className="h-4 w-4" />
       </Link>
-    </div>
+    </section>
+  );
+}
+
+function Essays({ d }: { d: StudentStats }) {
+  const last = d.redacoesSerie[d.redacoesSerie.length - 1];
+  return (
+    <section className={`flex flex-col ${card}`}>
+      <h2 className="text-xl font-semibold">Redação</h2>
+      {!last || !d.competencias ? (
+        <p className="mt-2 text-sm text-muted-foreground">
+          Sua nota em cada competência aparece depois da primeira correção.
+        </p>
+      ) : (
+        <>
+          <p className="mt-3">
+            <strong className="font-display text-4xl font-bold tabular-nums text-primary">
+              {last.nota}
+            </strong>{" "}
+            <span className="text-sm text-muted-foreground">
+              na última{d.redacoesSerie.length > 1 && `, média ${fmt(d.mediaRedacoes ?? 0)}`}
+            </span>
+          </p>
+          <details className="group mt-3">
+            <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-lg text-sm font-semibold text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
+              Média por competência
+              <ChevronDown aria-hidden="true" className="h-4 w-4 transition-transform group-open:rotate-180" />
+            </summary>
+            <ul className="mt-2 space-y-3 pb-2">
+              {(["c1", "c2", "c3", "c4", "c5"] as const).map((k, i) => {
+                const v = d.competencias![k];
+                return (
+                  <Bar key={k} label={`Competência ${i + 1}`} value={(v / 200) * 100} detail={`${v} de 200`} />
+                );
+              })}
+            </ul>
+          </details>
+        </>
+      )}
+      <div className="mt-auto pt-5">
+        <Button asChild variant="outline" className="w-full sm:w-fit">
+          <Link to="/redacao">
+            {last ? "Escrever outra" : "Escrever a primeira"} <ArrowRight />
+          </Link>
+        </Button>
+      </div>
+    </section>
+  );
+}
+
+function Exams({ d }: { d: StudentStats }) {
+  const areas = (["linguagens", "humanas", "natureza", "matematica"] as const).flatMap((k) => {
+    const v = d.ultimaPorArea[k];
+    return v ? [{ k, ...v }] : [];
+  });
+  return (
+    <section className={`flex flex-col ${card}`}>
+      <h2 className="text-xl font-semibold">Prova Completa</h2>
+      {areas.length > 0 ? (
+        <ul className="mt-3 divide-y divide-border">
+          {areas.map((a) => (
+            <li key={a.k} className="flex items-center justify-between gap-3 py-2.5 text-sm">
+              <span className="font-medium">{AREA_INFO[a.k].name}</span>
+              <span className="tabular-nums text-muted-foreground">
+                <strong className="text-foreground">{fmt(a.nota)}</strong> · {a.acertos} de {a.total}
+              </span>
+            </li>
+          ))}
+        </ul>
+      ) : d.ultimaProva ? (
+        <p className="mt-3 text-sm text-muted-foreground">
+          Última: <strong className="text-foreground">{fmt(d.ultimaProva.nota)}</strong>, com{" "}
+          {d.ultimaProva.acertos} de {d.ultimaProva.total} acertos.
+        </p>
+      ) : (
+        <p className="mt-2 text-sm text-muted-foreground">
+          Sua nota em cada área aparece depois da primeira prova.
+        </p>
+      )}
+      <div className="mt-auto pt-5">
+        <Button asChild variant="outline" className="w-full sm:w-fit">
+          <Link to="/full-simulado">
+            Ver a Prova Completa <ArrowRight />
+          </Link>
+        </Button>
+      </div>
+    </section>
   );
 }

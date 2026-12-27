@@ -81,6 +81,29 @@ export function planToday(
   return { kind: "treinar", day, area: first.area };
 }
 
+export type PlanStep =
+  | { kind: "redacao" }
+  | { kind: "treinar"; area: Exclude<PlanArea, "redacao"> }
+  | { kind: "material"; id: string; title: string }
+  | { kind: "cronograma" };
+
+/**
+ * O que abrir para cumprir a primeira sessão do dia. No plano grátis, o treino por matéria é do Pro:
+ * quem já enviou material da mesma área estuda por ele; quem não enviou vê o cronograma.
+ */
+export function planStep(
+  day: PlanDay | null,
+  isPremium: boolean,
+  materials: { id: string; title: string; areas: string[]; concluido: boolean }[],
+): PlanStep {
+  const first = day?.sessions[0];
+  if (!first) return { kind: "cronograma" };
+  if (first.area === "redacao") return { kind: "redacao" };
+  const m = materials.find((x) => !x.concluido && x.areas.includes(first.area));
+  if (m) return { kind: "material", id: m.id, title: m.title };
+  return isPremium ? { kind: "treinar", area: first.area } : { kind: "cronograma" };
+}
+
 export const COMPETENCIA_INFO: Record<
   "c1" | "c2" | "c3" | "c4" | "c5",
   { titulo: string; explica: string }

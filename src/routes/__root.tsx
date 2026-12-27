@@ -17,10 +17,12 @@ import { XpCelebration } from "@/components/XpCelebration";
 import { StatPills } from "@/components/StatPills";
 import { StudentOnboarding } from "@/components/StudentOnboarding";
 import { Button } from "@/components/ui/button";
+import { sectionButton } from "@/components/section-button";
 import { SidebarAccount } from "@/components/SidebarAccount";
 import { useMistakeCounts } from "@/hooks/use-mistakes";
 import { NAV_GROUPS, groupOfPath, type NavGroup } from "@/lib/nav";
 import { APP_VERSION, SITE_URL } from "@/lib/site";
+import { CONTENT_ID } from "@/lib/scroll";
 import { useXp } from "@/hooks/use-xp";
 import { ensureProfile } from "@/lib/profile";
 import { fetchStudentProfile, type StudentProfile } from "@/lib/student-profile";
@@ -192,7 +194,7 @@ function SectionTabs() {
             <Link
               key={page.to}
               to={page.to}
-              className="relative flex min-h-16 min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-2xl border-2 border-primary/25 bg-background px-2 py-2 text-center text-xs font-semibold leading-tight text-foreground transition-colors hover:border-primary hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 aria-[current=page]:border-primary aria-[current=page]:bg-primary aria-[current=page]:text-primary-foreground sm:flex-row sm:gap-2.5 sm:px-4 sm:text-base md:max-w-64"
+              className={sectionButton}
             >
               {Icon && <Icon aria-hidden="true" className="h-5 w-5 shrink-0 sm:h-6 sm:w-6" />}
               {page.label}
@@ -460,7 +462,7 @@ function RootComponent() {
         {!isLanding && <Sidebar />}
         <div className="flex w-full min-h-0 min-w-0 flex-1 flex-col md:w-auto">
           {!isLanding && <StatPills className="relative z-30 border-b border-border bg-background px-4 py-2 sm:px-6 md:px-10 md:py-3" />}
-          <div className={isLanding ? undefined : 'min-h-0 flex-1 overflow-y-auto'}>
+          <div id={isLanding ? undefined : CONTENT_ID} data-scroll-restoration-id={isLanding ? undefined : CONTENT_ID} className={isLanding ? undefined : 'min-h-0 flex-1 overflow-y-auto'}>
             {!isLanding && <SectionTabs />}
             {pathname.startsWith('/prova') ? <PremiumGate><Outlet /></PremiumGate> : <Outlet />}
             {!isLanding && <Footer />}

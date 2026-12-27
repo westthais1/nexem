@@ -14,12 +14,14 @@ const cta =
 type Props = {
   firstName: string | null;
   next: TodayAction | null;
+  /** Primeiro desafio da conta. */
+  first?: boolean;
   isPremium: boolean;
   onUpgrade: () => void;
 };
 
 /** Abertura do painel: os 15 minutos do dia são a única ação em destaque. */
-export function MissionPanel({ firstName, next, isPremium, onUpgrade }: Props) {
+export function MissionPanel({ firstName, next, first = false, isPremium, onUpgrade }: Props) {
   const game = useGameState();
   const run = game.data?.run ?? null;
   const answered = run?.answers.length ?? 0;
@@ -31,12 +33,16 @@ export function MissionPanel({ firstName, next, isPremium, onUpgrade }: Props) {
     ? "Seus 15\u00a0minutos de hoje estão feitos."
     : answered > 0
       ? `${left === 1 ? "Falta 1 questão" : `Faltam ${left} questões`} para fechar o dia.`
-      : "Seus 15\u00a0minutos de hoje.";
+      : first
+        ? "Vamos fazer seu primeiro desafio?"
+        : "Seus 15\u00a0minutos de hoje.";
   const text = done
     ? `Você acertou ${hits} de 10. ${next?.kind === "livre" ? "Amanhã tem mais." : "Se tiver mais um tempinho, o próximo passo é este:"}`
     : answered > 0
       ? "Você para e volta quando quiser: seu lugar fica guardado."
-      : "10 questões no seu nível. Termine para manter a sequência e abrir o baú.";
+      : first
+        ? "São 10 questões. Erre à vontade: é assim que o Nexem descobre por onde começar com você."
+        : "10 questões no seu nível. Termine para manter a sequência e abrir o baú.";
 
   return (
     <section
@@ -123,12 +129,13 @@ export function MissionPanel({ firstName, next, isPremium, onUpgrade }: Props) {
   );
 }
 
-function NextAction({ next, isPremium, onUpgrade }: Omit<Props, "firstName">) {
+/** Botão do próximo passo do dia; o mesmo no painel e no resultado do desafio. */
+export function NextAction({ next, isPremium, onUpgrade, className = cta }: Pick<Props, "next" | "isPremium" | "onUpgrade"> & { className?: string }) {
   if (!next) return null;
   switch (next.kind) {
     case "revisar":
       return (
-        <Button asChild className={cta}>
+        <Button asChild className={className}>
           <Link to="/erros">
             Fazer a revisão de hoje <ArrowRight />
           </Link>
@@ -136,7 +143,7 @@ function NextAction({ next, isPremium, onUpgrade }: Omit<Props, "firstName">) {
       );
     case "redacao":
       return (
-        <Button asChild className={cta}>
+        <Button asChild className={className}>
           <Link to="/redacao">
             Escrever a redação de hoje <ArrowRight />
           </Link>
@@ -144,7 +151,7 @@ function NextAction({ next, isPremium, onUpgrade }: Omit<Props, "firstName">) {
       );
     case "perfil":
       return (
-        <Button asChild className={cta}>
+        <Button asChild className={className}>
           <Link to="/perfil">
             Criar meu cronograma <ArrowRight />
           </Link>
@@ -152,19 +159,19 @@ function NextAction({ next, isPremium, onUpgrade }: Omit<Props, "firstName">) {
       );
     case "treinar":
       return isPremium ? (
-        <Button asChild className={cta}>
+        <Button asChild className={className}>
           <Link to="/simulado" search={{ subject: AREA_INFO[next.area].subject }}>
             Treinar {AREA_LABELS[next.area]} <ArrowRight />
           </Link>
         </Button>
       ) : (
-        <Button className={cta} onClick={onUpgrade}>
+        <Button className={className} onClick={onUpgrade}>
           <Lock /> Treinar {AREA_LABELS[next.area]} com o Pro
         </Button>
       );
     default:
       return (
-        <Button asChild className={cta}>
+        <Button asChild className={className}>
           <Link to="/estatisticas">
             Ver minha evolução <ArrowRight />
           </Link>

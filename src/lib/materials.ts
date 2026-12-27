@@ -47,3 +47,15 @@ export function pathProgress(statuses: StepStatus[]): number {
   const pts = statuses.reduce((s, st) => s + (st === "done" ? 1 : st === "doing" ? 0.5 : 0), 0);
   return Math.round((pts / statuses.length) * 100);
 }
+
+/** A coluna `detailed` guarda as seções como texto JSON; valor inválido vira lista vazia. */
+export function readDetailed(raw: string | null): DetailedSection[] {
+  try {
+    return arr(JSON.parse(raw ?? "")).map((s) => {
+      const o = (s ?? {}) as Record<string, unknown>;
+      return { heading: str(o["heading"]), paragraphs: arr(o["paragraphs"]).map(str).filter(Boolean) };
+    });
+  } catch {
+    return [];
+  }
+}

@@ -1,0 +1,3 @@
+/** Botão grande de seção: páginas de cada grupo do menu e seções de um material usam o mesmo visual. */
+export const sectionButton =
+  "relative flex min-h-16 min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-2xl border-2 border-primary/25 bg-background px-2 py-2 text-center text-xs font-semibold leading-tight text-foreground transition-colors hover:border-primary hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 aria-[current=page]:border-primary aria-[current=page]:bg-primary aria-[current=page]:text-primary-foreground sm:flex-row sm:gap-2.5 sm:px-4 sm:text-base md:max-w-64";
