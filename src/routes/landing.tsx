@@ -2,29 +2,32 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import {
   ArrowDown,
   ArrowRight,
-  BrainCircuit,
   Check,
   Clock3,
   Flame,
   Gauge,
   GraduationCap,
+  Layers,
+  Map as PathIcon,
   Menu,
-  X,
+  Notebook,
+  RotateCcw,
   Sparkles,
   Target,
   Trophy,
-  Zap,
+  X,
 } from "lucide-react";
 import { motion } from "motion/react";
-import { useEffect, useRef, useState, type ComponentType, type MouseEvent } from "react";
+import { useEffect, useRef, useState, type MouseEvent } from "react";
 
 import { canonical } from "@/lib/site";
 import { AuthModal } from "@/components/AuthModal";
 import { ParallaxImage } from "@/components/ParallaxImage";
 import { Reveal, RevealItem, RevealStagger, RevealStepIcon, useRevealMotion } from "@/components/Reveal";
 import { WordsReveal } from "@/components/WordsReveal";
-import { FloatingChips, HeroSpotlight, OrbitRings, ScrollLine, ScrollProgress, TiltCard, VelocityMarquee } from "@/components/landing/LandingMotion";
-import { useCountUp } from "@/hooks/use-count-up";
+import { FloatingChips, HeroSpotlight, OrbitRings, ScrollLine, ScrollProgress, VelocityMarquee } from "@/components/landing/LandingMotion";
+import { NexMascot } from "@/components/NexMascot";
+import { FREE_MATERIAL_LIMIT } from "@/lib/materials";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import nexemLogo from "@/assets/nexem-logo.png.asset.json";
@@ -65,63 +68,44 @@ export const Route = createFileRoute("/landing")({
   component: LandingPage,
 });
 
-type Feature = {
-  icon: ComponentType<{ className?: string }>;
-  title: string;
-  text: string;
-  tone: string;
-  tag: string;
-};
+/** Caminho de uma questão errada: mesmos intervalos do Caderno de Erros (src/lib/mistakes.ts). */
+const RETURNS = [
+  { when: "Hoje", text: "Você erra uma questão no desafio." },
+  { when: "Amanhã", text: "Ela volta para você tentar de novo." },
+  { when: "3 dias depois", text: "Acertou? Ela espera mais para voltar." },
+  { when: "7 dias depois", text: "Terceiro acerto seguido: dominada." },
+] as const;
 
-const FEATURES: Feature[] = [
-  {
-    icon: Flame,
-    title: "Desafio Diário",
-    text: "O coração do Nexem: 10 questões no seu ritmo em 15 minutos. Grátis, todo dia.",
-    tone: "bg-primary/15 text-primary",
-    tag: "Seus 15 minutos",
-  },
-  {
-    icon: BrainCircuit,
-    title: "Tutor Nex",
-    text: "Durante os seus 15 minutos, uma IA orienta seu raciocínio com pistas e perguntas, sem entregar a resposta.",
-    tone: "bg-accent/15 text-accent",
-    tag: "Ajuda inteligente",
-  },
-  {
-    icon: Trophy,
-    title: "Etapas de Maestria",
-    text: "Cada desafio diário conta: avance por matéria das Fundações ao Domínio Avançado.",
-    tone: "bg-primary/15 text-primary",
-    tag: "Evolução visível",
-  },
-  {
-    icon: Clock3,
-    title: "Simulado Completo",
-    text: "Quando os 15 minutos diários viraram hábito, treine resistência com a estrutura real do ENEM.",
-    tone: "bg-secondary text-secondary-foreground",
-    tag: "Modo prova",
-  },
-];
+const MATERIAL_KIT = [
+  { icon: Notebook, title: "Resumo", text: "O essencial em tópicos, com a explicação completa logo abaixo." },
+  { icon: Layers, title: "Cartões", text: "Até três por dia, no fim do Desafio Diário." },
+  { icon: PathIcon, title: "Trilha", text: "Questões por etapa. O que você errar entra na revisão." },
+] as const;
+
+const MORE = [
+  { title: "Redação", text: "Nota de treino nas cinco competências, com dicas do Nex." },
+  { title: "Raio-X do ENEM", text: "O que mais caiu em cada matéria de 2009 a 2024." },
+  { title: "Prova Completa", text: "Os dois dias do ENEM com cronômetro. No Nexem Pro." },
+] as const;
 
 const STEPS = [
   {
     n: "01",
     icon: Gauge,
     title: "Entender",
-    text: "Um diagnóstico rápido mostra sua proficiência estimada em cada área.",
+    text: "Um questionário rápido mostra por onde começar em cada área.",
   },
   {
     n: "02",
     icon: Target,
     title: "Treinar 15 minutos",
-    text: "Todo dia, 10 questões ajustadas à sua proficiência estimada. Seus acertos e erros calibram o desafio de amanhã.",
+    text: "Todo dia, 10 questões no seu nível. Seus acertos e erros ajustam o desafio de amanhã.",
   },
   {
     n: "03",
     icon: GraduationCap,
     title: "Evoluir",
-    text: "15 minutos por dia somam mais de 7 horas por mês de treino focado onde você mais precisa.",
+    text: "15 minutos por dia somam mais de 7 horas por mês, com espaço extra para as matérias em que você mais erra.",
   },
 ] as const;
 
@@ -292,12 +276,12 @@ function LandingPage() {
             </Reveal>
             <WordsReveal
               as="h1"
-              text={["15 minutos por dia.", "Até a sua aprovação."]}
+              text={["15 minutos por dia.", "Todo dia. Até o ENEM."]}
               className="mt-7 max-w-4xl text-5xl font-bold leading-[0.98] text-white md:text-7xl"
             />
             <Reveal as="p" delay={300} className="mt-6 max-w-xl text-base leading-relaxed text-white/85 md:text-lg">
-              Todo dia, 10 questões no seu ritmo e o Tutor Nex guiando o raciocínio. Um treino curto
-              que cabe em qualquer rotina e vira pontos no ENEM.
+              São 10 questões no seu ritmo, com o Tutor Nex ajudando no raciocínio. Um treino curto
+              que cabe em qualquer rotina.
             </Reveal>
             <Reveal variant="rise" delay={450} className="mt-9 flex flex-col gap-3 sm:flex-row">
               <Button onClick={openAuth} size="lg" className="landing-press landing-shine relative h-13 overflow-hidden rounded-full px-7 text-base shadow-lg shadow-primary/30">
@@ -321,7 +305,7 @@ function LandingPage() {
       <div className="mt-10 bg-background py-4" aria-hidden="true">
         <VelocityMarquee>
           <div className="flex items-center gap-10 text-xs font-bold uppercase tracking-[0.2em] text-muted-foreground">
-            {["15 minutos por dia", "Desafio Diário", "Caderno de Erros", "Tutor Nex", "Etapas de Maestria", "Simulado Completo", "Redação Inteligente", "Estatísticas TRI"].map((item) => (
+            {["15 minutos por dia", "Desafio Diário", "Caderno de Erros", "Tutor Nex", "Meus Materiais", "Trilha da raposa", "Redação", "Raio-X do ENEM"].map((item) => (
               <span key={item} className="inline-flex items-center gap-10">
                 {item} <Sparkles className="h-3.5 w-3.5 text-primary" />
               </span>
@@ -330,45 +314,117 @@ function LandingPage() {
         </VelocityMarquee>
       </div>
 
+      <section className="bg-card px-5 py-16 md:px-8 md:py-24">
+        <div>
+          <div className="mx-auto max-w-7xl">
+            <div className="mx-auto max-w-2xl text-center">
+              <WordsReveal className="text-4xl font-bold leading-tight text-foreground md:text-5xl" text="Travou? O Nex dá uma pista." />
+              <p className="mt-4 text-base leading-relaxed text-muted-foreground md:text-lg">
+                Ele pergunta, lembra o conceito e deixa a conta final com você. A resposta ele não entrega.
+              </p>
+            </div>
+            <Reveal className="mt-12" variant="flip">
+              <ProductMockup />
+            </Reveal>
+          </div>
+        </div>
+      </section>
+
       <section className="px-5 py-20 md:px-8 md:py-28">
         <div className="mx-auto max-w-6xl">
-          <div className="grid items-center gap-12 lg:grid-cols-[1fr_0.9fr]">
-            <Reveal variant="rise">
-              <span className="inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-primary/15 text-primary">
-                <Zap className="h-7 w-7" />
-              </span>
-              <WordsReveal className="mt-6 text-4xl font-bold leading-tight text-foreground md:text-6xl" text="O objetivo de cada dia: 15 minutos." />
-              <p className="mt-5 max-w-2xl text-base leading-relaxed text-muted-foreground md:text-lg">
-                Você não precisa de horas. Precisa aparecer todo dia. O Nexem transforma 15 minutos em um treino certeiro:
-                10 questões no seu ritmo, com o Tutor Nex ajudando quando você trava.
-              </p>
-              <Button onClick={openAuth} size="lg" className="landing-press landing-shine relative mt-8 h-13 overflow-hidden rounded-xl px-6 text-base">
-                Fazer meus 15 minutos de hoje <ArrowRight />
-              </Button>
-            </Reveal>
+          <Reveal variant="rise" className="max-w-3xl">
+            <WordsReveal className="text-4xl font-bold leading-tight text-foreground md:text-6xl" text="Errar faz parte do plano." />
+            <p className="mt-5 max-w-2xl text-base leading-relaxed text-muted-foreground md:text-lg">
+              Tudo o que você erra vai para o Caderno de Erros e volta na hora de lembrar, até você dominar.
+            </p>
+          </Reveal>
+          <RevealStagger as="ol" className="mt-12 grid gap-0 md:grid-cols-4">
+            {RETURNS.map((step, i) => (
+              <RevealItem as="li" key={step.when} variant="rise" className="relative flex gap-5 pb-10 last:pb-0 md:block md:pb-0 md:pr-6">
+                {i < RETURNS.length - 1 && (
+                  <span aria-hidden="true" className="absolute bottom-0 left-[26px] top-14 w-1 bg-highlight md:bottom-auto md:left-14 md:right-0 md:top-[26px] md:h-1 md:w-auto" />
+                )}
+                <span aria-hidden="true" className={`relative flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl ${i === 0 ? "bg-foreground text-background" : i === RETURNS.length - 1 ? "bg-primary text-primary-foreground" : "bg-highlight text-highlight-foreground"}`}>
+                  {i === 0 ? <X className="h-7 w-7" strokeWidth={3} /> : i === RETURNS.length - 1 ? <Trophy className="h-7 w-7" /> : <RotateCcw className="h-7 w-7" />}
+                </span>
+                <div className="md:mt-5">
+                  <h3 className="text-xl font-bold">{step.when}</h3>
+                  <p className="mt-1 text-muted-foreground">{step.text}</p>
+                </div>
+              </RevealItem>
+            ))}
+          </RevealStagger>
+        </div>
+      </section>
 
-            <RevealStagger className="relative grid gap-4">
-              {[{ n: "01", v: "15 minutos", s: "a meta diária do Nexem" }, { n: "02", v: "10 questões", s: "no seu ritmo, sem sobrecarga" }, { n: "03", v: "todo dia", s: "sequência que vira progresso" }].map((item, index) => (
-                <RevealItem key={item.n} variant={index % 2 === 0 ? "left" : "right"} className={`flex items-center gap-5 border border-border bg-card p-5 shadow-sm motion-safe:transition-transform motion-safe:hover:translate-x-2 ${index === 1 ? "lg:ml-10" : ""}`}>
-                  <span className="text-sm font-bold text-primary">{item.n}</span>
+      <section className="bg-highlight px-5 py-20 text-highlight-foreground md:px-8 md:py-28">
+        <div className="mx-auto grid max-w-6xl items-center gap-12 lg:grid-cols-[1fr_1fr]">
+          <Reveal variant="rise">
+            <WordsReveal className="text-4xl font-bold leading-tight md:text-6xl" text="Mande a matéria da sua prova." />
+            <p className="mt-5 max-w-xl text-base leading-relaxed md:text-lg">
+              PDF, foto do caderno ou texto. O Nexem devolve um material de estudo e usa ele nos seus
+              15 minutos. O plano grátis inclui {FREE_MATERIAL_LIMIT} arquivos.
+            </p>
+            <Button onClick={openAuth} size="lg" className="landing-press mt-8 h-13 bg-foreground px-7 text-background hover:bg-foreground/90">
+              Criar conta grátis <ArrowRight />
+            </Button>
+          </Reveal>
+          <RevealStagger as="ul" className="divide-y divide-border overflow-hidden rounded-3xl bg-card text-foreground">
+            {MATERIAL_KIT.map(({ icon: Icon, title, text }) => (
+              <RevealItem as="li" key={title} variant="right" className="flex items-start gap-5 p-6">
+                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground">
+                  <Icon className="h-6 w-6" />
+                </span>
+                <div>
+                  <h3 className="text-xl font-bold">{title}</h3>
+                  <p className="mt-1 text-muted-foreground">{text}</p>
+                </div>
+              </RevealItem>
+            ))}
+          </RevealStagger>
+        </div>
+      </section>
+
+      <section id="como-funciona" className="relative scroll-mt-16 overflow-hidden bg-foreground px-5 py-20 text-background md:px-8 md:py-28">
+        <div className="pointer-events-none absolute inset-y-0 left-0 w-1.5 bg-primary" aria-hidden="true" />
+        <div className="relative mx-auto grid max-w-7xl gap-14 lg:grid-cols-[0.82fr_1.18fr] lg:gap-20">
+          <Reveal variant="rise" className="lg:sticky lg:top-28 lg:self-start">
+            <WordsReveal className="text-4xl font-bold leading-[1.08] md:text-6xl" text="O treino se ajusta a você." />
+            <p className="mt-8 text-lg text-background/70">Seu progresso fica salvo na sua conta, no celular ou no computador.</p>
+          </Reveal>
+
+          <ScrollLine>
+          <RevealStagger as="ol" className="space-y-5">
+            {STEPS.map((step) => {
+              const Icon = step.icon;
+              return (
+                <RevealItem
+                  as="li"
+                  variant="right"
+                  key={step.n}
+                  className="group relative grid grid-cols-[56px_1fr] gap-5 rounded-2xl border border-background/15 bg-background/5 p-6 transition-all duration-500 hover:border-primary/70 hover:bg-background/10 md:p-8"
+                >
+                  <RevealStepIcon className="flex h-14 w-14 items-center justify-center rounded-2xl bg-primary text-primary-foreground">
+                    <Icon className="h-7 w-7" />
+                  </RevealStepIcon>
                   <div>
-                    <strong className="block text-xl font-bold uppercase text-foreground">{item.v}</strong>
-                    <span className="text-sm text-muted-foreground">{item.s}</span>
+                    <h3 className="text-2xl font-bold">{step.title}</h3>
+                    <p className="mt-2 leading-relaxed text-background/65">{step.text}</p>
                   </div>
                 </RevealItem>
-              ))}
-            </RevealStagger>
-          </div>
+              );
+            })}
+          </RevealStagger>
+          </ScrollLine>
         </div>
       </section>
 
       <section className="px-5 py-16 md:px-8 md:py-24">
         <div className="mx-auto max-w-7xl">
           <Reveal variant="rise" className="mx-auto max-w-2xl text-center">
-            <p className="text-sm font-bold uppercase text-accent">Quem estuda com o Nexem</p>
-            <WordsReveal className="mt-3 text-4xl font-bold leading-tight text-foreground md:text-5xl" text="Estudo de verdade, no seu dia a dia." />
+            <WordsReveal className="text-4xl font-bold leading-tight text-foreground md:text-5xl" text="Cabe na sua rotina." />
             <p className="mt-4 text-base leading-relaxed text-muted-foreground md:text-lg">
-              Em casa, na biblioteca, no intervalo ou no ônibus: 15 minutos por dia cabem em qualquer rotina.
+              Em casa, na biblioteca, no intervalo ou no ônibus. Se precisar parar no meio, seu lugar fica guardado.
             </p>
           </Reveal>
           <RevealStagger className="mt-12 grid gap-5 sm:grid-cols-3">
@@ -389,7 +445,7 @@ function LandingPage() {
                   loading="lazy"
                   width={1280}
                   height={960}
-                  className="aspect-[4/5] w-full object-cover"
+                  className="aspect-[4/3] w-full object-cover sm:aspect-[4/5]"
                 />
               </RevealItem>
             ))}
@@ -397,119 +453,30 @@ function LandingPage() {
         </div>
       </section>
 
-      <section className="bg-card px-5 py-16 md:px-8 md:py-24">
-        <div>
-          <div className="mx-auto max-w-7xl">
-            <div className="mx-auto max-w-2xl text-center">
-              <p className="text-sm font-bold uppercase text-primary">Veja o treino em ação</p>
-              <WordsReveal className="mt-3 text-4xl font-bold leading-tight text-foreground md:text-5xl" text="Uma questão. Uma pista. Um passo a mais." />
-            </div>
-            <Reveal className="mt-12" variant="flip">
-              <ProductMockup />
-            </Reveal>
-          </div>
-          <RevealStagger className="mx-auto mt-16 grid max-w-5xl grid-cols-3 divide-x divide-border rounded-2xl border border-border bg-background px-3 py-5 shadow-sm md:px-8">
-            {[{ n: 15, suffix: " min", l: "meta diária" }, { n: 10, suffix: "", l: "questões por dia" }, { n: 4, suffix: "", l: "áreas do ENEM" }].map((item) => (
-              <LandingMetric key={item.l} value={item.n} suffix={item.suffix} label={item.l} />
+      <section className="border-t border-border px-5 py-16 md:px-8 md:py-20">
+        <div className="mx-auto grid max-w-6xl gap-10 md:grid-cols-[0.8fr_1.2fr]">
+          <h2 className="text-balance text-3xl font-bold leading-tight md:text-4xl">E quando sobrar tempo</h2>
+          <dl className="divide-y divide-border">
+            {MORE.map((m) => (
+              <div key={m.title} className="grid gap-1 py-5 first:pt-0 last:pb-0 sm:grid-cols-[12rem_1fr]">
+                <dt className="text-lg font-bold">{m.title}</dt>
+                <dd className="text-muted-foreground">{m.text}</dd>
+              </div>
             ))}
-          </RevealStagger>
-        </div>
-      </section>
-
-      <section id="como-funciona" className="scroll-mt-20 bg-card px-5 py-20 md:px-8 md:py-28">
-        <div className="mx-auto max-w-7xl">
-          <Reveal variant="rise" className="grid gap-6 md:grid-cols-[1.1fr_0.9fr] md:items-end">
-            <div>
-              <p className="text-sm font-bold uppercase text-accent">Feito para o seu ritmo</p>
-              <WordsReveal className="mt-3 max-w-3xl text-4xl font-bold leading-tight text-foreground md:text-6xl" text="Como funciona o Nexem." />
-            </div>
-            <p className="max-w-md text-base leading-relaxed text-muted-foreground md:pb-2 md:text-lg">
-              Crie sua conta, conte sua série e sua meta no questionário inicial e escolha por onde começar. Seu treino e seu progresso ficam ligados à sua conta.
-            </p>
-          </Reveal>
-
-          <RevealStagger className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {FEATURES.map((feature) => {
-              const Icon = feature.icon;
-              return (
-                <RevealItem
-                  as="article"
-                  variant="blur"
-                  key={feature.title}
-                  className="group flex min-h-80 flex-col border-t-4 border-primary bg-background shadow-sm transition-shadow duration-300 hover:shadow-xl"
-                >
-                  <TiltCard className="flex h-full flex-1 flex-col p-6">
-                  <span className={`flex h-14 w-14 items-center justify-center rounded-2xl ${feature.tone}`}>
-                    <Icon className="h-7 w-7" />
-                  </span>
-                  <p className="mt-6 text-xs font-bold uppercase text-muted-foreground">{feature.tag}</p>
-                  <h3 className="mt-2 text-xl font-bold text-foreground">{feature.title}</h3>
-                  <p className="mt-3 flex-1 text-sm leading-7 text-muted-foreground">{feature.text}</p>
-                  <Button variant="ghost" onClick={openAuth} className="mt-5 justify-between px-0 text-primary hover:bg-transparent hover:text-primary/80">
-                    Experimentar <ArrowRight className="transition-transform duration-200 group-hover:translate-x-1" />
-                  </Button>
-                  </TiltCard>
-                </RevealItem>
-              );
-            })}
-          </RevealStagger>
-        </div>
-      </section>
-
-      <section className="relative overflow-hidden bg-foreground px-5 py-20 text-background md:px-8 md:py-28">
-        <div className="pointer-events-none absolute inset-y-0 left-0 w-1.5 bg-primary" aria-hidden="true" />
-        <div className="relative mx-auto grid max-w-7xl gap-14 lg:grid-cols-[0.82fr_1.18fr] lg:gap-20">
-          <Reveal variant="rise" className="lg:sticky lg:top-28 lg:self-start">
-            <p className="text-sm font-bold uppercase text-primary">Treino adaptativo</p>
-            <WordsReveal className="mt-4 text-4xl font-bold leading-[1.08] md:text-6xl" text="Seu treino não deveria ser igual ao de todo mundo." />
-            <p className="mt-8 text-lg text-background/70">Mais precisão. Menos desperdício. Mais evolução.</p>
-          </Reveal>
-
-          <ScrollLine>
-          <RevealStagger as="ol" className="space-y-5">
-            {STEPS.map((step) => {
-              const Icon = step.icon;
-              return (
-                <RevealItem
-                  as="li"
-                  variant="right"
-                  key={step.n}
-                  className="group relative grid grid-cols-[56px_1fr] gap-5 rounded-2xl border border-background/15 bg-background/5 p-6 transition-all duration-500 hover:border-primary/70 hover:bg-background/10 md:p-8"
-                >
-                  <RevealStepIcon className="flex h-14 w-14 items-center justify-center rounded-2xl bg-primary text-primary-foreground">
-                    <Icon className="h-7 w-7" />
-                  </RevealStepIcon>
-                  <div>
-                    <p className="text-xs font-bold uppercase text-primary">Passo {step.n}</p>
-                    <h3 className="mt-1 text-2xl font-bold">{step.title}</h3>
-                    <p className="mt-2 leading-relaxed text-background/65">{step.text}</p>
-                  </div>
-                </RevealItem>
-              );
-            })}
-          </RevealStagger>
-          </ScrollLine>
+          </dl>
         </div>
       </section>
 
       <section className="relative overflow-hidden bg-primary px-5 py-20 text-primary-foreground md:px-8 md:py-28">
         <OrbitRings />
         <Reveal variant="zoom" className="relative mx-auto max-w-4xl text-center">
-          <motion.span
-            aria-hidden="true"
-            className="mx-auto block w-fit"
-            initial={false}
-            animate={motionEnabled ? { scale: [1, 1.12, 1], opacity: [1, 0.78, 1] } : { scale: 1, opacity: 1, transition: { duration: 0 } }}
-            transition={{ duration: 2.8, ease: "easeInOut", repeat: Infinity }}
-          >
-            <Sparkles className="h-10 w-10" />
-          </motion.span>
+          <NexMascot mood="celebrating" size={128} className="mx-auto" />
           <WordsReveal
             className="mt-5 text-4xl font-bold leading-tight md:text-6xl"
             text={["Seus 15 minutos de hoje", { text: "começam agora.", className: "mt-2 block text-background" }]}
           />
           <p className="mx-auto mt-6 max-w-xl text-lg text-primary-foreground/80">
-            Não é estudar mais. É estudar 15 minutos, todo dia, no lugar certo.
+            São 10 questões, e o primeiro desafio já é seu. Grátis.
           </p>
           <Button onClick={openAuth} size="lg" className="landing-press landing-shine relative mt-9 h-13 overflow-hidden rounded-xl bg-background px-7 text-base text-foreground hover:bg-background/90">
             Começar meus 15 minutos <ArrowRight />
@@ -529,26 +496,6 @@ function LandingPage() {
       <AuthModal open={isAuthModalOpen} onClose={() => setIsAuthModalOpen(false)} />
     </main>
   );
-}
-
-function LandingMetric({ value, suffix, label }: { value: number; suffix: string; label: string }) {
-  const [entered, setEntered] = useState(false);
-  const enabled = useRevealMotion();
-  return (
-    <RevealItem variant="zoom" className="text-center" onViewportEnter={() => setEntered(true)}>
-      <strong className="block text-xl font-bold tabular-nums text-foreground md:text-3xl">
-        <span className="sr-only">{value}{suffix}</span>
-        <span aria-hidden="true">
-          {enabled && entered ? <CountingMetric value={value} /> : value}{suffix}
-        </span>
-      </strong>
-      <span className="mt-1 block text-[10px] font-semibold uppercase text-muted-foreground md:text-xs">{label}</span>
-    </RevealItem>
-  );
-}
-
-function CountingMetric({ value }: { value: number }) {
-  return useCountUp(value);
 }
 
 function ProductMockup() {
@@ -575,15 +522,14 @@ function ProductMockup() {
   return (
     <div className="relative mx-auto w-full max-w-[640px]" aria-label="Exemplo da experiência do Desafio Diário">
       <div className={`absolute -right-3 -top-5 z-20 rounded-full px-4 py-2 text-xs font-bold shadow-lg ${confirmed ? 'bg-highlight text-highlight-foreground' : 'bg-accent text-accent-foreground'}`} aria-live="polite">
-        {confirmed ? "+10 XP" : "Treino ao vivo"}
+        {confirmed ? "+10 XP" : "Exemplo"}
       </div>
       <div className="overflow-hidden rounded-[28px] border-[10px] border-foreground bg-card shadow-2xl shadow-foreground/20">
         <div className="grid min-h-[500px] md:grid-cols-[0.38fr_1fr_0.6fr]">
           <aside className="hidden border-r border-border bg-card p-5 md:flex md:flex-col">
             <img src={nexemLogo.url} alt="" className="h-5 w-auto self-start" />
             <div className="mt-10 rounded-lg bg-secondary px-3 py-2 text-xs font-semibold text-primary">Desafio diário</div>
-            <div className="mt-3 px-3 py-2 text-xs text-muted-foreground">Meu progresso</div>
-            <div className="mt-1 px-3 py-2 text-xs text-muted-foreground">Simulados</div>
+            {["Praticar", "Revisar", "Meu progresso"].map((item) => <div key={item} className="mt-1 px-3 py-2 text-xs text-muted-foreground">{item}</div>)}
             <div className="mt-auto rounded-xl bg-primary/15 p-3">
               <Flame aria-hidden="true" className="h-5 w-5 fill-highlight text-highlight" />
               <p className="mt-2 text-xs font-bold text-foreground">Sequência: 12 dias</p>
@@ -594,13 +540,12 @@ function ProductMockup() {
           <div className="p-5 md:p-7">
             <div className="flex items-center justify-between gap-3">
               <div>
-                <p className="text-[10px] font-bold uppercase text-accent">Treine com Tutor Nex</p>
-                <h3 className="mt-1 text-xl font-bold text-foreground">Física · Fundações</h3>
+                <h3 className="text-xl font-bold text-foreground">Desafio de hoje</h3>
               </div>
-              <span className="rounded-full bg-secondary px-3 py-1 text-[10px] font-bold text-accent">{confirmed ? "5" : "4"} de 5</span>
+              <span className="rounded-full bg-secondary px-3 py-1 text-[10px] font-bold text-accent">{confirmed ? "5" : "4"} de 10</span>
             </div>
             <div className="mt-5 h-2 overflow-hidden rounded-full bg-muted">
-              <div className={`h-full rounded-full bg-gradient-to-r from-accent to-primary transition-all duration-1000 ${confirmed ? "w-full" : "w-4/5"}`} />
+              <div className={`h-full rounded-full bg-gradient-to-r from-accent to-primary transition-all duration-1000 ${confirmed ? "w-1/2" : "w-2/5"}`} />
             </div>
             <div key={confirmed ? "answered" : "question"} className={`mt-6 ${enterClass} rounded-xl border border-border p-5`}>
               <div className="flex gap-2">
@@ -655,8 +600,8 @@ function ProductMockup() {
 
           <aside className="border-t border-border bg-secondary p-5 md:border-l md:border-t-0 md:p-6">
             <div className="flex items-center gap-3">
-              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-accent text-accent-foreground"><BrainCircuit className="h-5 w-5" /></span>
-              <div><p className="text-sm font-bold text-foreground">Tutor Nex</p><p className="text-[10px] text-muted-foreground">Online para ajudar</p></div>
+              <NexMascot mood="thinking" size={44} />
+              <div><p className="text-sm font-bold text-foreground">Tutor Nex</p><p className="text-xs text-muted-foreground">Dá pistas, nunca a resposta</p></div>
             </div>
             <div className="mt-6 rounded-xl bg-card p-4 text-xs leading-relaxed text-foreground shadow-sm">
               Não vou entregar a resposta. Primeiro: qual é a diferença de potência entre as duas lâmpadas?

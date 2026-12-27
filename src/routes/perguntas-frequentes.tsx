@@ -53,16 +53,16 @@ const FAQ = [
     a: "Não. O Desafio Diário foi criado para transformar cerca de 15 minutos em um hábito consistente.",
   },
   {
-    q: "Por que o Nexem é diferente de um simulado tradicional?",
-    a: "Um simulado tradicional é estático e passivo: você responde a uma lista fixa de perguntas e recebe apenas uma nota fria dias depois. O Nexem funciona como um organismo vivo. Nosso motor de Inteligência Adaptativa recalibrado via TRI recalibra a dificuldade de cada questão em tempo real à medida que você avança, entregando um diagnóstico preciso e imediato dos seus pontos cegos sem desperdiçar seu tempo.",
+    q: "O que são os Meus Materiais?",
+    a: "Você envia um PDF, uma foto ou um texto da matéria e recebe um resumo, cartões e uma trilha de questões. O que errar na trilha entra no Caderno de Erros, e até três cartões aparecem depois do Desafio Diário. O plano grátis inclui 3 arquivos.",
   },
   {
-    q: "Como o Nexem se posiciona como um modelo de aprendizagem completo e atualizado para o ENEM?",
-    a: "Nós unimos engenharia de dados, neurociência cognitiva e inteligência artificial socrática em quatro verticais complementares. Você cria consistência diária com o Desafio de 10 Questões, aprofunda conteúdos específicos de forma cirúrgica nas Etapas de Maestria, corrige lacunas ativamente conversando com o Tutor Nex e treina sua resistência mental no Simulado Completo. É um ciclo contínuo e fechado de diagnóstico, prática e evolução focado no seu 800+.",
+    q: "Qual a diferença para um simulado comum?",
+    a: "Um simulado é igual para todo mundo. No Nexem, seus acertos e erros mudam o desafio do dia seguinte, e cada questão errada volta até você acertar. Quando quiser treinar a prova inteira, a Prova Completa está no Nexem Pro.",
   },
   {
     q: "O que acontece depois que eu crio minha conta?",
-    a: "Na primeira entrada, você responde um questionário sobre sua série, objetivo e nota desejada. Depois, pode começar o Desafio Diário ou escolher uma matéria no Treine com Tutor Nex. Essas respostas ficam salvas na sua conta.",
+    a: "Na primeira entrada, você responde um questionário sobre sua série, objetivo e nota desejada. Depois, começa pelo Desafio Diário. Essas respostas ficam salvas na sua conta.",
   },
   {
     q: "Meu progresso fica salvo se eu trocar de aparelho?",

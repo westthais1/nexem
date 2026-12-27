@@ -1,5 +1,29 @@
 # Changelog
 
+## 2.0.0 (26/12/2026)
+
+### Novo
+- **Meus Materiais refeito**: um cartão por material, com a matéria, quanto você já domina e um botão "Continuar" que abre o próximo passo certo (cartões que voltam hoje, próxima etapa ou resumo). Resumo, cartões e trilha ficam dentro do material, cada um com seu link. Excluir agora pede confirmação.
+- **Do erro ao seu resumo**: ao errar no Desafio Diário ou no Caderno de Erros, aparece um atalho para o seu material daquela matéria. Sem certeza da matéria, nada aparece.
+- **Tutor Nex lê o seu resumo**: a pista pode lembrar um conceito do material que você enviou, com link para ele. O Nex continua sem entregar a resposta.
+- **Raio-X com os seus materiais**: mostra as matérias que você já tem e quais faltam entre as de maior peso.
+- **Resumo da semana** no início: desafios, acertos, revisões e a matéria mais difícil, só com dados seus.
+- **Primeiro dia mais calmo**: quem ainda não respondeu nada vê o primeiro desafio e o que acontece depois dele.
+
+### Mudou
+- **Início** com quatro blocos (antes eram nove): os 15 minutos, revisão e plano do dia, a semana e a trilha da raposa.
+- **Resultado do desafio** com um próximo passo em destaque, os erros do dia para abrir e o baú. O detalhe do XP ficou recolhido.
+- **Estatísticas** com uma recomendação no topo e um só gráfico de evolução. Conquistas e meta da semana ficam no perfil.
+- **Raio-X** em seções que abrem e fecham; o link de uma matéria já abre nela.
+- **Página de apresentação** refeita com o que o Nexem faz hoje: pistas do Nex, erros que voltam e a matéria da sua prova.
+- Botões maiores e mais visíveis em todo o app.
+
+### Corrigido
+- No computador, o Tutor Nex abria abaixo da tela. Agora abre ao lado da questão.
+- Ao trocar de página ou terminar o desafio, a tela volta ao topo.
+- O gráfico de evolução da nota não desenhava a linha.
+- Se excluir um material falhar, você é avisado e o material continua na lista.
+
 ## 1.1.0 (26/12/2026)
 
 ### Novo
