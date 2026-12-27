@@ -100,7 +100,10 @@ export function DailyFoxPath({ className }: { className?: string }) {
                   <img
                     src={foxAsset.url}
                     alt=""
-                    className={cn("h-9 w-9 object-contain sm:h-11 sm:w-11", pulouHoje ? "fox-jump" : "fox-idle")}
+                    className={cn(
+                      "h-9 w-9 object-contain sm:h-11 sm:w-11",
+                      pulouHoje ? "fox-jump" : "fox-idle",
+                    )}
                   />
                 ) : ultima ? (
                   <Trophy className="h-5 w-5" />

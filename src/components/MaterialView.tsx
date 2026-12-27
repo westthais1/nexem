@@ -22,12 +22,7 @@ import { Button } from "@/components/ui/button";
 import { MATERIALS_KEY, todaySP } from "@/hooks/use-flashcards";
 import { materialKey, useMaterial, type Material } from "@/hooks/use-materials";
 import { supabase } from "@/integrations/supabase/client";
-import {
-  CARD_SESSION_SIZE,
-  cardState,
-  type CardState,
-  type DeckCard,
-} from "@/lib/flashcards";
+import { CARD_SESSION_SIZE, cardState, type CardState, type DeckCard } from "@/lib/flashcards";
 import type { MaterialProgress } from "@/lib/material-path";
 import { materialStanding, type MaterialSection } from "@/lib/material-progress";
 import { readDetailed } from "@/lib/materials";
@@ -64,7 +59,10 @@ export function MaterialView({
 
   const saveSteps = useCallback(
     async (step_status: MaterialProgress) => {
-      client.setQueryData<Material | null>(materialKey(id), (old) => old && { ...old, step_status });
+      client.setQueryData<Material | null>(
+        materialKey(id),
+        (old) => old && { ...old, step_status },
+      );
       const { error } = await supabase.from("study_materials").update({ step_status }).eq("id", id);
       await client.invalidateQueries({ queryKey: MATERIALS_KEY });
       if (error) throw error;
@@ -202,7 +200,10 @@ function Summary({ m, hasPath }: { m: Material; hasPath: boolean }) {
         ))}
       </ul>
       {sections.length > 0 && (
-        <details className="group mt-8 rounded-2xl border-2 border-primary/25 bg-card" open={!m.bullets.length}>
+        <details
+          className="group mt-8 rounded-2xl border-2 border-primary/25 bg-card"
+          open={!m.bullets.length}
+        >
           <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 rounded-2xl px-5 font-semibold text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
             Ler a explicação completa
             <ChevronDown
@@ -276,8 +277,7 @@ function Cards({ m }: { m: Material }) {
   const [session, setSession] = useState<DeckCard[] | null>(() => (queue.length ? queue : null));
   const [round, setRound] = useState(0);
 
-  if (!all.length)
-    return <p className="text-muted-foreground">Este material não gerou cartões.</p>;
+  if (!all.length) return <p className="text-muted-foreground">Este material não gerou cartões.</p>;
 
   return (
     <div className="mx-auto max-w-2xl">

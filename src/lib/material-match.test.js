@@ -164,5 +164,6 @@ test("matéria ampla conta no Raio-X, mas não liga a uma questão", () => {
   expect(findMaterialFor(q("Matemática", "Matemática"), [mat])).toBeNull();
 });
 test("toda matéria do Raio-X tem correspondência", () => {
-  for (const m of MATERIAS) expect([m.nome, slugsOfExamSubject(m.nome).length > 0]).toEqual([m.nome, true]);
+  for (const m of MATERIAS)
+    expect([m.nome, slugsOfExamSubject(m.nome).length > 0]).toEqual([m.nome, true]);
 });

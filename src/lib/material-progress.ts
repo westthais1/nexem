@@ -54,8 +54,7 @@ export function materialStanding(
   const total = cartoes.total + etapas.total;
   const pronto = cartoes.dominados + etapas.feitas;
   const concluido = total > 0 && pronto === total;
-  const comecou =
-    Object.keys(m.card_status ?? {}).length > 0 || Object.keys(passos).length > 0;
+  const comecou = Object.keys(m.card_status ?? {}).length > 0 || Object.keys(passos).length > 0;
   const atual = trilha ? m.path.findIndex((s, i) => !feito(s, i)) : -1;
 
   let proximo: MaterialNext;
@@ -75,7 +74,9 @@ export function materialStanding(
     proximo = {
       secao: "cartoes",
       texto:
-        cartoes.novos === 1 ? "1 cartão que você ainda não viu" : `${cartoes.novos} cartões que você ainda não viu`,
+        cartoes.novos === 1
+          ? "1 cartão que você ainda não viu"
+          : `${cartoes.novos} cartões que você ainda não viu`,
     };
   else
     proximo = {
@@ -105,11 +106,13 @@ export type MaterialSearch = {
 };
 const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 export function parseMaterialSearch(search: Record<string, unknown>): MaterialSearch {
-  const material = search["material"];
-  if (typeof material !== "string" || !UUID.test(material)) return {};
+  const id = search["material"];
+  // Chaves sempre presentes: o roteador mantém o valor original das que ficarem de fora.
+  if (typeof id !== "string" || !UUID.test(id))
+    return { material: undefined, secao: undefined, etapa: undefined };
   const secao = MATERIAL_SECTIONS.find((s) => s === search["secao"]);
   const etapa = Number(search["etapa"]);
   const temEtapa =
     secao === "trilha" && search["etapa"] !== undefined && Number.isInteger(etapa) && etapa >= 0;
-  return { material, ...(secao && { secao }), ...(temEtapa && { etapa }) };
+  return { material: id, secao, etapa: temEtapa ? etapa : undefined };
 }

@@ -51,7 +51,10 @@ export function TriSimulator({ notaAlvo }: { notaAlvo: number | null }) {
               </p>
               <p className="mt-1 text-sm text-muted-foreground">
                 {notaAlvo === null ? (
-                  <Link to="/perfil" className="font-semibold text-primary underline underline-offset-4">
+                  <Link
+                    to="/perfil"
+                    className="font-semibold text-primary underline underline-offset-4"
+                  >
                     Definir minha meta
                   </Link>
                 ) : notaAlvo > data.nota ? (
@@ -71,9 +74,15 @@ export function TriSimulator({ notaAlvo }: { notaAlvo: number | null }) {
                     ["Difíceis", data.dificeis],
                   ] as const
                 ).map(([label, b]) => (
-                  <li key={label} className="grid grid-cols-[4.5rem_1fr_6rem] items-center gap-3 text-sm">
+                  <li
+                    key={label}
+                    className="grid grid-cols-[4.5rem_1fr_6rem] items-center gap-3 text-sm"
+                  >
                     <span>{label}</span>
-                    <span aria-hidden="true" className="h-2.5 overflow-hidden rounded-full bg-secondary">
+                    <span
+                      aria-hidden="true"
+                      className="h-2.5 overflow-hidden rounded-full bg-secondary"
+                    >
                       <span
                         className="block h-full rounded-full bg-primary"
                         style={{ width: `${Math.round(b.taxa * 100)}%` }}
@@ -90,7 +99,10 @@ export function TriSimulator({ notaAlvo }: { notaAlvo: number | null }) {
               <h3 className="text-sm font-semibold">Últimos 7 dias</h3>
               <ol className="mt-3 flex h-44 items-end gap-2">
                 {data.serieSemanal.map((p) => (
-                  <li key={p.dia} className="flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-1 text-xs">
+                  <li
+                    key={p.dia}
+                    className="flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-1 text-xs"
+                  >
                     <span className="font-semibold tabular-nums">{p.nota ?? "—"}</span>
                     <span
                       aria-hidden="true"
@@ -116,9 +128,12 @@ export function TriSimulator({ notaAlvo }: { notaAlvo: number | null }) {
           <Diagnosis status={data.status} title={data.rotuloStatus} text={data.diagnostico} />
           <p className="mt-4 text-xs text-muted-foreground">
             Estimativa do Nexem a partir de {data.totalTentativas}{" "}
-            {data.totalTentativas === 1 ? "resposta sua" : "respostas suas"}. Não é a nota oficial do
-            ENEM.{" "}
-            <Link to="/entenda-tri" className="font-semibold text-primary underline underline-offset-4">
+            {data.totalTentativas === 1 ? "resposta sua" : "respostas suas"}. Não é a nota oficial
+            do ENEM.{" "}
+            <Link
+              to="/entenda-tri"
+              className="font-semibold text-primary underline underline-offset-4"
+            >
               Entenda a TRI
             </Link>
           </p>

@@ -18,7 +18,11 @@ export const Route = createFileRoute("/estatisticas")({
   head: () => ({
     meta: [
       { title: "Estatísticas — Nexem" },
-      { name: "description", content: "Veja seu desempenho por área do conhecimento, evolução e pontos de melhoria no ENEM." },
+      {
+        name: "description",
+        content:
+          "Veja seu desempenho por área do conhecimento, evolução e pontos de melhoria no ENEM.",
+      },
       { property: "og:title", content: "Estatísticas — Nexem" },
       { property: "og:description", content: "Estatísticas de desempenho no Nexem." },
       { property: "og:type", content: "website" },
@@ -126,7 +130,11 @@ function NextFocus({ d }: { d: StudentStats }) {
         ) : material ? (
           <Link
             to="/materiais"
-            search={{ material: material.id, secao: material.proximo.secao, etapa: material.proximo.etapa }}
+            search={{
+              material: material.id,
+              secao: material.proximo.secao,
+              etapa: material.proximo.etapa,
+            }}
           >
             Estudar pelo seu material <ArrowRight />
           </Link>
@@ -204,13 +212,21 @@ function Essays({ d }: { d: StudentStats }) {
           <details className="group mt-3">
             <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-lg text-sm font-semibold text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
               Média por competência
-              <ChevronDown aria-hidden="true" className="h-4 w-4 transition-transform group-open:rotate-180" />
+              <ChevronDown
+                aria-hidden="true"
+                className="h-4 w-4 transition-transform group-open:rotate-180"
+              />
             </summary>
             <ul className="mt-2 space-y-3 pb-2">
               {(["c1", "c2", "c3", "c4", "c5"] as const).map((k, i) => {
                 const v = d.competencias![k];
                 return (
-                  <Bar key={k} label={`Competência ${i + 1}`} value={(v / 200) * 100} detail={`${v} de 200`} />
+                  <Bar
+                    key={k}
+                    label={`Competência ${i + 1}`}
+                    value={(v / 200) * 100}
+                    detail={`${v} de 200`}
+                  />
                 );
               })}
             </ul>
@@ -242,7 +258,8 @@ function Exams({ d }: { d: StudentStats }) {
             <li key={a.k} className="flex items-center justify-between gap-3 py-2.5 text-sm">
               <span className="font-medium">{AREA_INFO[a.k].name}</span>
               <span className="tabular-nums text-muted-foreground">
-                <strong className="text-foreground">{fmt(a.nota)}</strong> · {a.acertos} de {a.total}
+                <strong className="text-foreground">{fmt(a.nota)}</strong> · {a.acertos} de{" "}
+                {a.total}
               </span>
             </li>
           ))}

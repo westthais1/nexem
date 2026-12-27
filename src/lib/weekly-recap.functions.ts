@@ -30,7 +30,9 @@ export const getWeeklyRecap = createServerFn({ method: "GET" })
     return buildWeeklyRecap(
       (runs.data ?? []).map((r) => ({
         day: r.day,
-        questions: Array.isArray(r.questions) ? (r.questions as unknown as RecapRun["questions"]) : [],
+        questions: Array.isArray(r.questions)
+          ? (r.questions as unknown as RecapRun["questions"])
+          : [],
         answers: Array.isArray(r.answers) ? (r.answers as unknown as RecapRun["answers"]) : [],
       })),
       (reviews.data ?? []).map((r) => ({

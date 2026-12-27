@@ -41,7 +41,9 @@ export function useMaterial(id: string | undefined) {
         .eq("id", id!)
         .maybeSingle();
       if (error) throw error;
-      return data as unknown as Material | null;
+      if (!data) return null;
+      const m = data as unknown as Material;
+      return { ...m, card_status: m.card_status ?? {}, step_status: m.step_status ?? {} };
     },
   });
 }

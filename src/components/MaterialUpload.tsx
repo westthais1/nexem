@@ -69,8 +69,7 @@ export function MaterialUpload({
   const send = useCallback(
     (files: File[]) => {
       let slots =
-        remaining -
-        uploads.filter((u) => u.state === "reading" || u.state === "processing").length;
+        remaining - uploads.filter((u) => u.state === "reading" || u.state === "processing").length;
       const only = files.length === 1;
       for (const file of files) {
         const key = crypto.randomUUID();

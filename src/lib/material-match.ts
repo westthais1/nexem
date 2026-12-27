@@ -33,10 +33,7 @@ const clean = (v: string | null | undefined) =>
 const FRASES: [RegExp, string][] = [
   [/\bgeografia fisica\b/, "geografia"],
   [/\bfuncoes (in)?organicas?\b|\bfuncao (in)?organica\b|\bgeometria molecular\b/, "quimica"],
-  [
-    /\bfuncoes da linguagem\b|\bgeneros? textua(l|is)\b|\binterpretacao de textos?\b/,
-    "portugues",
-  ],
+  [/\bfuncoes da linguagem\b|\bgeneros? textua(l|is)\b|\binterpretacao de textos?\b/, "portugues"],
   [
     /\bfunc(ao|oes) (afim|afins|linear(es)?|quadraticas?|exponencia(l|is)|logaritmicas?|trigonometricas?)\b|^func(ao|oes)$/,
     "mat-algebrica",
@@ -129,9 +126,7 @@ export function materialRef(m: { id: string; title: string; path: PathStep[] }):
   return {
     id: m.id,
     title: m.title,
-    subjects: doTitulo
-      ? [doTitulo]
-      : [...votos].sort((a, b) => b[1] - a[1]).map(([slug]) => slug),
+    subjects: doTitulo ? [doTitulo] : [...votos].sort((a, b) => b[1] - a[1]).map(([slug]) => slug),
     termos: keywords(
       [m.title, ...steps.flatMap((s) => [s.subject ?? "", s.title, ...(s.concepts ?? [])])].join(
         " ",

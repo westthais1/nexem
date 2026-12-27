@@ -17,7 +17,12 @@ import {
   type Topico,
 } from "@/lib/enem-frequencia";
 import { subjectOf } from "@/lib/mastery";
-import { coverageOf, slugsOfExamSubject, sureSubject, type MaterialRef } from "@/lib/material-match";
+import {
+  coverageOf,
+  slugsOfExamSubject,
+  sureSubject,
+  type MaterialRef,
+} from "@/lib/material-match";
 import { getDashboardData } from "@/lib/stats.functions";
 
 export const Route = createFileRoute("/raio-x")({
@@ -44,7 +49,13 @@ export const Route = createFileRoute("/raio-x")({
   }),
 });
 
-const AREAS = ["Todas", "Matemática", "Ciências da Natureza", "Ciências Humanas", "Linguagens"] as const;
+const AREAS = [
+  "Todas",
+  "Matemática",
+  "Ciências da Natureza",
+  "Ciências Humanas",
+  "Linguagens",
+] as const;
 const EXAM_SUBJECTS = MATERIAS.map((m) => ({ nome: m.nome, slugs: slugsOfExamSubject(m.nome) }));
 const TOP_SUBJECTS = [...new Set(TOP_PRIORIDADES.map((t) => t.materia))];
 
@@ -72,7 +83,11 @@ function RaioXPage() {
   const target = matched && EXAM_SUBJECTS.find((e) => e.slugs.includes(matched.slug))?.nome;
   const [area, setArea] = useState<(typeof AREAS)[number]>("Todas");
   const dashFn = useServerFn(getDashboardData);
-  const dash = useQuery({ queryKey: ["dashboard-data"], queryFn: () => dashFn(), staleTime: 30_000 });
+  const dash = useQuery({
+    queryKey: ["dashboard-data"],
+    queryFn: () => dashFn(),
+    staleTime: 30_000,
+  });
   const weak = new Set(dash.data?.materiasFracas.map((m) => m.slug) ?? []);
   const index = useMaterialIndex().data;
   const coverage = new Map(
@@ -341,11 +356,16 @@ function Topics({
                   {t.nome}
                 </Link>
                 {/* Só repete o aviso onde ele separa um assunto do outro. */}
-                {materia.nome === "Matemática" && isWeak(weak, t.nome, materia.nome) && <WeakBadge />}
+                {materia.nome === "Matemática" && isWeak(weak, t.nome, materia.nome) && (
+                  <WeakBadge />
+                )}
               </span>
               <span className="shrink-0 tabular-nums text-muted-foreground">{faixa(t)}</span>
             </div>
-            <div aria-hidden="true" className="mt-1.5 h-2 overflow-hidden rounded-full bg-secondary">
+            <div
+              aria-hidden="true"
+              className="mt-1.5 h-2 overflow-hidden rounded-full bg-secondary"
+            >
               <div
                 className="h-full rounded-full bg-primary"
                 style={{ width: `${Math.max(4, Math.round((peso(t) / max) * 100))}%` }}
@@ -356,9 +376,13 @@ function Topics({
         ))}
       </ul>
       {material && (
-        <Button asChild className="mt-5 h-auto min-h-10 max-w-full whitespace-normal py-2 text-left">
+        <Button
+          asChild
+          className="mt-5 h-auto min-h-10 max-w-full whitespace-normal py-2 text-left"
+        >
           <Link to="/materiais" search={{ material: material.id, secao: "resumo" }}>
-            <BookOpen /> <span className="min-w-0 break-words">Abrir seu material: {material.title}</span>
+            <BookOpen />{" "}
+            <span className="min-w-0 break-words">Abrir seu material: {material.title}</span>
           </Link>
         </Button>
       )}

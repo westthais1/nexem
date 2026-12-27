@@ -33,7 +33,12 @@ function MateriaisPage() {
   return (
     <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-6 sm:px-6 md:py-10">
       {material ? (
-        <MaterialView key={material} id={material} secao={secao ?? "resumo"} etapa={etapa ?? null} />
+        <MaterialView
+          key={material}
+          id={material}
+          secao={secao ?? "resumo"}
+          etapa={etapa ?? null}
+        />
       ) : (
         <MaterialList />
       )}

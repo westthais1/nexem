@@ -131,8 +131,8 @@ function DeleteMaterial({ id, title }: { id: string; title: string }) {
           <AlertDialogHeader>
             <AlertDialogTitle>Excluir este material?</AlertDialogTitle>
             <AlertDialogDescription className="break-words">
-              O resumo, os cartões e a trilha de “{title}” serão apagados, e as questões dele saem do
-              Caderno de Erros. Seu XP continua. Não dá para desfazer.
+              O resumo, os cartões e a trilha de “{title}” serão apagados, e as questões dele saem
+              do Caderno de Erros. Seu XP continua. Não dá para desfazer.
             </AlertDialogDescription>
           </AlertDialogHeader>
           {error && (

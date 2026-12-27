@@ -353,8 +353,7 @@ function RedacaoPage() {
             Escreva. Corrija. Evolua.
           </h1>
           <p className="mt-2 max-w-xl text-muted-foreground">
-            Escreva sua redação seguindo o tema da semana e envie para o Professor
-            Claude corrigir competência por competência.
+            Escreva sua redação seguindo o tema da semana e envie para o Nex corrigir competência por competência.
           </p>
         </header>
 

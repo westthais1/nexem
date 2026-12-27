@@ -6,22 +6,27 @@ import { DailyMissionCard } from '@/components/DailyMissionCard';
 import { getGameState, setWeeklyGoal } from '@/lib/gamification.functions';
 import { ACHIEVEMENTS } from '@/lib/gamification';
 import { useXp } from '@/hooks/use-xp';
-import { syncXpFromAccount } from '@/lib/xp';
+import { XP_EVENT, readXpState, syncXpFromAccount } from '@/lib/xp';
 import { DailyWeekTracker } from '@/components/DailyWeekTracker';
 import { Button } from '@/components/ui/button';
 
 export const GAME_QUERY_KEY = ['student-game'];
 export function useGameState() {
   const get = useServerFn(getGameState);
+  return useQuery({queryKey:GAME_QUERY_KEY,queryFn:() => get(),staleTime:30_000,retry:false});
+}
+/** Um só ouvinte para o app todo: atualiza o jogo quando o XP da conta muda de verdade. */
+export function GameSync() {
   const client = useQueryClient();
   useEffect(() => {
+    let total = readXpState().totalXp;
     const changed = () => { void client.invalidateQueries({queryKey:GAME_QUERY_KEY}); void client.invalidateQueries({queryKey:['dashboard-data']}); void client.invalidateQueries({queryKey:['student-stats']}); void syncXpFromAccount(true); };
+    const xpChanged = () => { const now = readXpState().totalXp; if (now === total) return; total = now; void client.invalidateQueries({queryKey:GAME_QUERY_KEY}); };
     window.addEventListener('nexem-game-change',changed);
-    window.addEventListener('nexem-xp-change',changedGame);
-    function changedGame() { void client.invalidateQueries({queryKey:GAME_QUERY_KEY}); }
-    return () => { window.removeEventListener('nexem-game-change',changed); window.removeEventListener('nexem-xp-change',changedGame); };
+    window.addEventListener(XP_EVENT,xpChanged);
+    return () => { window.removeEventListener('nexem-game-change',changed); window.removeEventListener(XP_EVENT,xpChanged); };
   },[client]);
-  return useQuery({queryKey:GAME_QUERY_KEY,queryFn:() => get(),staleTime:30_000,retry:false});
+  return null;
 }
 const missions = [
   {key:'combo3',title:'Acerte 3 seguidas',target:3},

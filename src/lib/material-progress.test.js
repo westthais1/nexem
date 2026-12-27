@@ -22,7 +22,9 @@ describe("próximo passo do material", () => {
     expect(s.cartoes).toEqual({ total: 3, dominados: 1, hoje: 1, novos: 1 });
   });
   test("depois a etapa liberada", () => {
-    const s = at({ step_status: { 0: "done", "quiz:0": { answers: [0], score: 100, passed: true } } });
+    const s = at({
+      step_status: { 0: "done", "quiz:0": { answers: [0], score: 100, passed: true } },
+    });
     expect(s.proximo).toMatchObject({ secao: "trilha", etapa: 1 });
     expect(s.etapas).toEqual({ total: 3, feitas: 1 });
   });

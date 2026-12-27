@@ -10,8 +10,7 @@ import { getWeeklyRecap } from "@/lib/weekly-recap.functions";
 import type { WeekNumbers } from "@/lib/weekly-recap";
 
 export const WEEK_KEY = ["weekly-recap"] as const;
-const pct = (w: WeekNumbers) =>
-  w.questoes ? Math.round((w.acertos / w.questoes) * 100) : null;
+const pct = (w: WeekNumbers) => (w.questoes ? Math.round((w.acertos / w.questoes) * 100) : null);
 
 function compare(now: number | null, before: number | null): string {
   if (now === null || before === null) return "";
@@ -57,8 +56,7 @@ export function WeekCard({ className }: { className?: string }) {
           </dl>
           <p className="mt-4 max-w-prose text-sm text-muted-foreground">
             {compare(pct(data.atual), data.anterior && pct(data.anterior))}
-            {weak &&
-              ` ${weak.label} foi a matéria mais difícil: ${weak.acertos} de ${weak.total}.`}
+            {weak && ` ${weak.label} foi a matéria mais difícil: ${weak.acertos} de ${weak.total}.`}
           </p>
           {weak && (
             <Button asChild variant="outline" className="mt-4 max-w-full">

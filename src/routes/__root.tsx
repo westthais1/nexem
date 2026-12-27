@@ -13,6 +13,7 @@ import {
 } from "@tanstack/react-router";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
+import { GameSync } from "@/components/GameProgress";
 import { XpCelebration } from "@/components/XpCelebration";
 import { StatPills } from "@/components/StatPills";
 import { StudentOnboarding } from "@/components/StudentOnboarding";
@@ -470,6 +471,7 @@ function RootComponent() {
           {!isLanding && <MobileTabs />}
         </div>
       </div>
+      {!isLanding && <GameSync />}
       <XpCelebration />
       </SubscriptionProvider>
     </QueryClientProvider>

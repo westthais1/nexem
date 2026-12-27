@@ -26,16 +26,24 @@ function useFirstName() {
     void supabase.auth.getUser().then(async ({ data }) => {
       const user = data.user;
       if (!user || !alive) return;
-      const { data: prof } = await supabase.from('profiles').select('display_name').eq('id', user.id).maybeSingle();
+      const { data: prof } = await supabase
+        .from("profiles")
+        .select("display_name")
+        .eq("id", user.id)
+        .maybeSingle();
       const meta = user.user_metadata as Record<string, unknown> | null;
-      const full = (prof?.display_name || meta?.['full_name'] || meta?.['name'] || (user.email ?? '').split('@')[0]) as string;
+      const full = (prof?.display_name ||
+        meta?.["full_name"] ||
+        meta?.["name"] ||
+        (user.email ?? "").split("@")[0]) as string;
       if (alive) setName(full.trim().split(/\s+/)[0] || null);
     });
-    return () => { alive = false; };
+    return () => {
+      alive = false;
+    };
   }, []);
   return name;
 }
-
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -43,7 +51,8 @@ export const Route = createFileRoute("/")({
       { title: "Dashboard — Nexem" },
       {
         name: "description",
-        content: "Desafio diário, metas de domínio e progresso adaptativo no seu tutor de IA para o ENEM.",
+        content:
+          "Desafio diário, metas de domínio e progresso adaptativo no seu tutor de IA para o ENEM.",
       },
       { property: "og:title", content: "Dashboard — Nexem" },
       {
@@ -83,7 +92,10 @@ function DashboardPage() {
           onUpgrade={openUpgrade}
         />
         {dash.isError && (
-          <div role="alert" className="flex flex-wrap items-center gap-4 rounded-2xl border border-border bg-card p-5">
+          <div
+            role="alert"
+            className="flex flex-wrap items-center gap-4 rounded-2xl border border-border bg-card p-5"
+          >
             <p>Não conseguimos carregar o resto do seu painel.</p>
             <Button variant="outline" onClick={() => void dash.refetch()}>
               Tentar de novo
@@ -116,7 +128,10 @@ const FIRST_STEPS = [
 
 function FirstDay() {
   return (
-    <section aria-labelledby="primeiro-dia" className="rounded-2xl border border-border bg-card p-5 sm:p-8">
+    <section
+      aria-labelledby="primeiro-dia"
+      className="rounded-2xl border border-border bg-card p-5 sm:p-8"
+    >
       <h2 id="primeiro-dia" className="text-xl font-semibold">
         Como vai ser
       </h2>
@@ -193,7 +208,12 @@ function ReviewCard() {
             ]
           : ["Nada para revisar ainda", "O que você errar no desafio volta aqui no dia seguinte."];
   return (
-    <ActionCard icon={<NotebookPen aria-hidden="true" />} label="Revisar" title={title!} text={text!}>
+    <ActionCard
+      icon={<NotebookPen aria-hidden="true" />}
+      label="Revisar"
+      title={title!}
+      text={text!}
+    >
       <Button asChild size="lg" variant="outline">
         <Link to="/erros">
           {hoje + cartoes > 0 ? "Revisar agora" : "Abrir o caderno"} <ArrowRight />
