@@ -3,7 +3,7 @@
 ## 1.1.0 (26/12/2026)
 
 ### Novo
-- **Menu com 5 itens**: Início, Desafio Diário, Praticar, Revisar e Meu progresso. As páginas de cada grupo aparecem como abas no topo; nenhum endereço mudou.
+- **Menu com 5 itens**: Início, Desafio Diário, Praticar, Revisar e Meu progresso. As páginas de cada grupo aparecem como botões grandes no topo; nenhum endereço mudou.
 - **Meus Materiais ligado ao resto do app**: questões erradas na trilha entram no Caderno de Erros, flashcards voltam em 1, 3 e 7 dias, e até 3 cartões aparecem depois do Desafio Diário. Flashcards não dão XP nem entram em Estatísticas ou na estimativa TRI.
 
 ### Corrigido

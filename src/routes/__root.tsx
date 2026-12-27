@@ -1,5 +1,5 @@
 import type { ErrorComponentProps } from "@tanstack/react-router";
-import { Home, Flame, NotebookPen, GraduationCap, BarChart3, type LucideIcon } from "lucide-react";
+import { Home, Flame, NotebookPen, GraduationCap, BarChart3, ClipboardList, PenLine, FolderOpen, ScanSearch, UserRound, type LucideIcon } from "lucide-react";
 import { QueryClient, QueryClientProvider, useQueryClient } from "@tanstack/react-query";
 import {
   Outlet,
@@ -163,6 +163,17 @@ const GROUP_ICONS: Record<NavGroup["id"], LucideIcon> = {
   progresso: BarChart3,
 };
 
+const PAGE_ICONS: Partial<Record<NavGroup["pages"][number]["to"], LucideIcon>> = {
+  "/simulado": GraduationCap,
+  "/full-simulado": ClipboardList,
+  "/redacao": PenLine,
+  "/erros": NotebookPen,
+  "/materiais": FolderOpen,
+  "/estatisticas": BarChart3,
+  "/perfil": UserRound,
+  "/raio-x": ScanSearch,
+};
+
 function useNavGroup() {
   return useRouterState({ select: (s) => groupOfPath(s.location.pathname)?.id ?? null });
 }
@@ -173,18 +184,22 @@ function SectionTabs() {
   const group = groupOfPath(pathname);
   if (!group || group.pages.length < 2) return null;
   return (
-    <nav aria-label={group.label} className="border-b border-border bg-background px-4 sm:px-6 md:px-10">
-      <div className="flex gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-        {group.pages.map((page) => (
-          <Link
-            key={page.to}
-            to={page.to}
-            className="flex min-h-11 shrink-0 items-center gap-2 border-b-2 border-transparent px-3 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring aria-[current=page]:border-primary aria-[current=page]:text-primary"
-          >
-            {page.label}
-            {page.to === "/erros" && <DueBadge />}
-          </Link>
-        ))}
+    <nav aria-label={group.label} className="border-b border-border bg-card px-3 py-3 sm:px-6 md:px-10">
+      <div className="flex gap-2 sm:gap-3">
+        {group.pages.map((page) => {
+          const Icon = PAGE_ICONS[page.to];
+          return (
+            <Link
+              key={page.to}
+              to={page.to}
+              className="relative flex min-h-16 min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-2xl border-2 border-primary/25 bg-background px-2 py-2 text-center text-xs font-semibold leading-tight text-foreground transition-colors hover:border-primary hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 aria-[current=page]:border-primary aria-[current=page]:bg-primary aria-[current=page]:text-primary-foreground sm:flex-row sm:gap-2.5 sm:px-4 sm:text-base md:max-w-64"
+            >
+              {Icon && <Icon aria-hidden="true" className="h-5 w-5 shrink-0 sm:h-6 sm:w-6" />}
+              {page.label}
+              {page.to === "/erros" && <DueBadge className="absolute right-1.5 top-1.5 sm:static" />}
+            </Link>
+          );
+        })}
       </div>
     </nav>
   );
